@@ -74,22 +74,7 @@ try {
     $packageProject = Get-ChildItem -LiteralPath $buildDir -Recurse -File -Filter "shadows-input-package.vcxproj" | Select-Object -First 1
     if (-not $packageProject) { throw "CMake did not generate shadows-input-package.vcxproj." }
     $msbuild = $null
-    $cacheLine = Select-String -Path (Join-Path $buildDir "CMakeCache.txt") -Pattern '^CMAKE_VS_MSBUILD_COMMAND:[^=]+=(.+)
-} finally { Pop-Location }
-
-$dll = Join-Path $stage "shadows-input/shadows-input.dll"
-if (-not (Test-Path $dll)) { throw "Plugin DLL not found: $dll" }
-New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
-Copy-Item (Join-Path $stage "shadows-input") -Destination $OutputDir -Recurse -Force
-foreach($f in @("install-windows.ps1","INSTALL.cmd","layout-editor.html","README-RU.md","LICENSE","layouts")){
-    Copy-Item (Join-Path $root $f) -Destination $OutputDir -Recurse -Force
-}
-# Store exact build provenance and plugin checksum in the distribution.
-$hash = (Get-FileHash (Join-Path $OutputDir "shadows-input/shadows-input.dll") -Algorithm SHA256).Hash
-@{plugin="Shadows Input";plugin_version="1.0.0";obs_version=$obsVersion;obs_commit=$headCommit;architecture="x64";generator=$Generator;toolset=$Toolset;dll_sha256=$hash} |
-    ConvertTo-Json | Set-Content (Join-Path $OutputDir "build-info.json") -Encoding utf8
-Write-Host "Build complete: $OutputDir"
- | Select-Object -First 1
+    $cacheLine = Select-String -Path (Join-Path $buildDir "CMakeCache.txt") -Pattern '^CMAKE_VS_MSBUILD_COMMAND:[^=]+=(.+)$' | Select-Object -First 1
     if ($cacheLine) { $msbuild = $cacheLine.Matches[0].Groups[1].Value }
     if (-not $msbuild -or -not (Test-Path $msbuild)) {
         $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio/Installer/vswhere.exe"
