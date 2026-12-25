@@ -3,22 +3,58 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shadows Input — редактор раскладки</title>
 <style>
 :root{color-scheme:dark;--bg:#10121a;--panel:#191d29;--line:#343a50;--accent:#a78bfa;--text:#f3f4fd}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}header{padding:20px 26px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;flex-wrap:wrap}h1{font-size:21px;margin:0;font-weight:650}small{color:#a4acc4}.actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}button,input,select{font:inherit;color:inherit;background:#222738;border:1px solid var(--line);border-radius:7px;padding:8px 11px;min-width:0}button{cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:#8056d9;border-color:#8056d9;color:white}button:disabled{opacity:.4;cursor:default}main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;padding:24px;max-width:1450px;margin:auto}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}.toolbar input{width:85px}.workspace{overflow:auto;min-height:420px;display:flex;align-items:center;justify-content:center;background:#10121a;border-radius:8px;border:1px solid var(--line);padding:24px}.canvas{position:relative;flex-shrink:0;background-color:#202331;background-image:linear-gradient(45deg,#2b2f40 25%,transparent 25%),linear-gradient(-45deg,#2b2f40 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#2b2f40 75%),linear-gradient(-45deg,transparent 75%,#2b2f40 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0;outline:1px dashed #666d84;touch-action:none}.item{position:absolute;display:flex;align-items:center;justify-content:center;background:#181d2ae0;border:1.5px solid #555e74;border-radius:7px;overflow:hidden;user-select:none;cursor:move;font-weight:650;white-space:nowrap;touch-action:none}.item.on{background:#7c48ff;border-color:#dec7ff}.item.sel{outline:2px solid #c3a7ff;outline-offset:2px;z-index:2}.item.stick::before{content:"";position:absolute;width:75%;height:75%;border:1px solid #95a0ba;border-radius:50%}.item.stick::after{content:"";width:24%;height:24%;border-radius:50%;background:#a78bfa;position:absolute}.item.label{background:transparent;border-color:transparent}.item.stick span{opacity:.5}.item span{overflow:hidden;text-overflow:ellipsis}h2{font-size:15px;margin:0 0 14px}.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form label{display:flex;flex-direction:column;gap:5px;color:#b9c1d4;font-size:12px}.form input,.form select{width:100%;color:var(--text)}.wide{grid-column:1/-1}#status{margin-top:14px;color:#bbc3d9;min-height:22px}.help{font-size:12px;color:#a6aec6;margin:13px 0 0}.danger{color:#fca5a5}.notice{font-size:12px;color:#a6aec6;margin-top:16px}hr{border:0;border-top:1px solid var(--line);margin:18px 0}@media(max-width:850px){main{grid-template-columns:1fr;padding:12px}.workspace{justify-content:flex-start;min-height:300px}header{padding:14px}.actions{margin-left:0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}header{padding:20px 26px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;flex-wrap:wrap}h1{font-size:21px;margin:0;font-weight:650}small{color:#a4acc4}.actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}button,input,select{font:inherit;color:inherit;background:#222738;border:1px solid var(--line);border-radius:7px;padding:8px 11px;min-width:0}button{cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:#8056d9;border-color:#8056d9;color:white}button:disabled{opacity:.4;cursor:default}main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;padding:24px;max-width:1450px;margin:auto}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}.toolbar input{width:85px}.workspace{overflow:auto;min-height:420px;display:flex;align-items:center;justify-content:center;background:#10121a;border-radius:8px;border:1px solid var(--line);padding:24px}.canvas{position:relative;flex-shrink:0;background-color:#202331;background-image:linear-gradient(45deg,#2b2f40 25%,transparent 25%),linear-gradient(-45deg,#2b2f40 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#2b2f40 75%),linear-gradient(-45deg,transparent 75%,#2b2f40 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0;outline:1px dashed #666d84;touch-action:none}.item{position:absolute;display:flex;align-items:center;justify-content:center;background:#181d2ae0;border:1.5px solid #555e74;border-radius:7px;overflow:hidden;user-select:none;cursor:move;font-weight:650;white-space:nowrap;touch-action:none}.item.on{background:#7c48ff;border-color:#dec7ff}.item.sel{outline:2px solid #c3a7ff;outline-offset:1px;z-index:2}.item.marked{background:#704bcc;border-color:#c3a7ff;box-shadow:inset 0 0 0 1px #dec7ff}.selection-tools button[aria-pressed="true"]{background:#8056d9;border-color:#bdaaff}.selection-tools{border-bottom:1px solid var(--line);padding-bottom:12px}.key-add{display:flex;flex-direction:column;gap:5px;color:#b9c1d4;font-size:12px;margin-bottom:12px}.key-add select{width:100%}.item.stick::before{content:"";position:absolute;width:75%;height:75%;border:1px solid #95a0ba;border-radius:50%}.item.stick::after{content:"";width:24%;height:24%;border-radius:50%;background:#a78bfa;position:absolute}.item.label{background:transparent;border-color:transparent}.item.stick span{opacity:.5}.item span{overflow:hidden;text-overflow:ellipsis}h2{font-size:15px;margin:0 0 14px}.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form label{display:flex;flex-direction:column;gap:5px;color:#b9c1d4;font-size:12px}.form input,.form select{width:100%;color:var(--text)}.wide{grid-column:1/-1}#status{margin-top:14px;color:#bbc3d9;min-height:22px}.help{font-size:12px;color:#a6aec6;margin:13px 0 0}.danger{color:#fca5a5}.notice{font-size:12px;color:#a6aec6;margin-top:16px}hr{border:0;border-top:1px solid var(--line);margin:18px 0}@media(max-width:850px){main{grid-template-columns:1fr;padding:12px}.workspace{justify-content:flex-start;min-height:300px}header{padding:14px}.actions{margin-left:0}}
 </style></head>
-<body><header><div><h1>Shadows Input</h1><small>Редактор раскладки · 1.0 dev</small></div><div class="actions"><button id="open">Открыть JSON</button><input type="file" id="file" accept=".json" hidden><button class="primary" id="save">Сохранить JSON</button></div></header>
-<main><section class="card"><div class="toolbar"><label>Ширина <input id="width" type="number" min="32" max="2048"></label><label>Высота <input id="height" type="number" min="32" max="2048"></label><label>Шаблон <select id="template"><option value="keyboard">WASD</option><option value="mouse">Мышь</option><option value="pad">Геймпад</option></select></label><button id="load">Загрузить шаблон</button><button id="test">Тест подсветки: выкл</button></div><div class="workspace" id="workspace"><div id="canvas" class="canvas"></div></div><div id="status" role="status"></div><p class="help">Перетаскивай элементы мышью. Точные координаты, размеры и изображения задай справа. Тест подсветки работает щелчками в редакторе.</p></section>
-<aside class="card"><h2>Элемент</h2><div class="toolbar"><button id="add">+ Добавить</button><button id="duplicate">Дублировать</button><button id="remove" class="danger">Удалить</button></div><div id="fields" class="form"><label class="wide">Тип<select id="kind"><option value="key">Клавиша</option><option value="mouse">Кнопка мыши</option><option value="wheel">Колёсико</option><option value="pad">Кнопка геймпада</option><option value="stick">Стик</option><option value="trigger">Триггер</option><option value="label">Надпись</option></select></label><label>Код<input type="number" id="code"></label><label>Надпись<input id="label" maxlength="32"></label><label>X<input id="x" type="number"></label><label>Y<input id="y" type="number"></label><label>Ширина<input id="w" type="number"></label><label>Высота<input id="h" type="number"></label><label class="wide">Текстура обычная<input id="normal" placeholder="images/key.png"></label><label class="wide">Текстура нажатия<input id="pressed" placeholder="images/key-on.png"></label></div><p class="help" id="codes"></p><hr><small>Сохрани JSON и укажи его в свойствах источника Shadows Input в OBS. Пути PNG задаются относительно JSON. Редактор не загружает текстуры; их отрисовывает плагин.</small><p class="notice">Shadows Captains · локальный редактор. Нет отправки данных или истории ввода.</p></aside></main>
+<body><header><div><h1>Shadows Input</h1><small>Редактор раскладки · 1.1</small></div><div class="actions"><button id="open">Открыть JSON</button><input type="file" id="file" accept=".json" hidden><button class="primary" id="save">Сохранить JSON</button></div></header>
+<main><section class="card"><div class="toolbar"><label>Ширина <input id="width" type="number" min="32" max="2048"></label><label>Высота <input id="height" type="number" min="32" max="2048"></label><label>Шаблон <select id="template"><option value="full" selected>Полная клавиатура</option><option value="keyboard">WASD + мышь</option><option value="mouse">Мышь</option><option value="pad">Геймпад</option></select></label><button id="load">Загрузить шаблон</button><button id="test">Тест подсветки: выкл</button></div><div class="toolbar selection-tools"><button id="selectMode" aria-pressed="false">Выбрать несколько</button><button id="keep" disabled>Оставить выбранные</button><button id="deleteMany" disabled>Удалить выбранные</button><button id="trim">Обрезать пустое место</button><small id="count"></small></div><div class="workspace" id="workspace"><div id="canvas" class="canvas"></div></div><div id="status" role="status"></div><p class="help">Щёлкни по клавише, чтобы выбрать её, перетащи мышью или нажми «Удалить». Для быстрого создания своей раскладки включи «Выбрать несколько», отметь нужные кнопки и нажми «Оставить выбранные».</p></section>
+<aside class="card"><h2>Элемент</h2><label class="key-add">Добавить конкретную клавишу<select id="addKey"><option value="">Выбрать клавишу…</option></select></label><div class="toolbar"><button id="add">+ Добавить</button><button id="duplicate">Дублировать</button><button id="remove" class="danger">Удалить</button></div><div id="fields" class="form"><label class="wide">Тип<select id="kind"><option value="key">Клавиша</option><option value="mouse">Кнопка мыши</option><option value="wheel">Колёсико</option><option value="pad">Кнопка геймпада</option><option value="stick">Стик</option><option value="trigger">Триггер</option><option value="label">Надпись</option></select></label><label class="wide" id="pickLabel">Клавиша Windows<select id="keyPick"><option value="">Выбрать клавишу…</option></select></label><label>Код<input type="number" id="code"></label><label>Надпись<input id="label" maxlength="32"></label><label>X<input id="x" type="number"></label><label>Y<input id="y" type="number"></label><label>Ширина<input id="w" type="number"></label><label>Высота<input id="h" type="number"></label><label class="wide">Текстура обычная<input id="normal" placeholder="images/key.png"></label><label class="wide">Текстура нажатия<input id="pressed" placeholder="images/key-on.png"></label></div><p class="help" id="codes"></p><hr><small>Сохрани JSON и укажи его в свойствах источника Shadows Input в OBS. Пути PNG задаются относительно JSON. Редактор не загружает текстуры; их отрисовывает плагин.</small><p class="notice">Shadows Captains · локальный редактор. Нет отправки данных или истории ввода.</p></aside></main>
 <script>
 "use strict";
 const el=id=>document.getElementById(id);
 const item=(kind,code,label,x,y,w=44,h=44)=>({kind,code,label,x,y,w,h});
+// Windows virtual key constants. Standard ANSI 104-key layout plus additional assignable keys.
+const letters=Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ',x=>[x.charCodeAt(0),x]);
+const digits=Array.from('0123456789',x=>[x.charCodeAt(0),x]);
+const functions=Array.from({length:24},(_,i)=>[112+i,'F'+(i+1)]);
+const numdigits=Array.from({length:10},(_,i)=>[96+i,'Num '+i]);
+const symbols=[[192,'`'],[189,'-'],[187,'='],[219,'['],[221,']'],[220,'Backslash'],[186,';'],[222,"'"],[188,','],[190,'.'],[191,'/'],[226,'ISO <>'],[223,'OEM 8']];
+const controls=[[8,'Backspace'],[9,'Tab'],[12,'Clear'],[13,'Enter (оба Enter)'],[16,'Shift (любой)'],[17,'Ctrl (любой)'],[18,'Alt (любой)'],[19,'Pause'],[20,'Caps Lock'],[27,'Escape'],[32,'Space'],[33,'Page Up'],[34,'Page Down'],[35,'End'],[36,'Home'],[37,'←'],[38,'↑'],[39,'→'],[40,'↓'],[44,'Print Screen'],[45,'Insert'],[46,'Delete'],[47,'Help'],[91,'Left Win'],[92,'Right Win'],[93,'Menu'],[95,'Sleep'],[144,'Num Lock'],[145,'Scroll Lock'],[160,'Left Shift'],[161,'Right Shift'],[162,'Left Ctrl'],[163,'Right Ctrl'],[164,'Left Alt'],[165,'Right Alt']];
+const numops=[[106,'Num *'],[107,'Num +'],[108,'Num Separator'],[109,'Num -'],[110,'Num .'],[111,'Num /']];
+const media=[[166,'Browser Back'],[167,'Browser Forward'],[168,'Browser Refresh'],[169,'Browser Stop'],[170,'Browser Search'],[171,'Browser Favorites'],[172,'Browser Home'],[173,'Mute'],[174,'Volume -'],[175,'Volume +'],[176,'Next Track'],[177,'Prev Track'],[178,'Media Stop'],[179,'Play / Pause'],[180,'Mail'],[181,'Media Select'],[182,'Launch App 1'],[183,'Launch App 2']];
+const keyGroups=[['Латинские буквы',letters],['Цифры',digits],['F1–F24',functions],['Навигация и модификаторы',controls],['Символы',symbols],['Цифровой блок',numdigits.concat(numops)],['Мультимедиа и браузер',media]];
+const keyNames=new Map(keyGroups.flatMap(g=>g[1]));
+function keyboardFull(){
+ const l={width:1110,height:310,items:[]};
+ const k=(code,label,x,y,w=44,h=44)=>l.items.push(item('key',code,label,x,y,w,h));
+ const row=(y,defs)=>{let x=8;for(const [code,label,units=1] of defs){k(code,label,x,y,units*48-4);x+=units*48;}};
+ const chars=(str)=>Array.from(str,x=>[x.charCodeAt(0),x]);
+ k(27,'Esc',8,8);
+ for(let i=0;i<12;i++)k(112+i,'F'+(i+1),104+i*48+16*Math.floor(i/4),8);
+ row(62,[[192,'`'],...chars('1234567890'),[189,'-'],[187,'='],[8,'Backspace',2]]);
+ row(110,[[9,'Tab',1.5],...chars('QWERTYUIOP'),[219,'['],[221,']'],[220,'\\',1.5]]);
+ row(158,[[20,'Caps',1.75],...chars('ASDFGHJKL'),[186,';'],[222,"'"],[13,'Enter',2.25]]);
+ row(206,[[160,'Shift',2.25],...chars('ZXCVBNM'),[188,','],[190,'.'],[191,'/'],[161,'Shift',2.75]]);
+ row(254,[[162,'Ctrl',1.25],[91,'Win',1.25],[164,'Alt',1.25],[32,'Space',6.25],[165,'Alt',1.25],[92,'Win',1.25],[93,'Menu',1.25],[163,'Ctrl',1.25]]);
+ const n=746;
+ [[44,'PrtSc'],[145,'Scroll'],[19,'Pause']].forEach(([c,t],i)=>k(c,t,n+48*i,8));
+ [[45,'Ins'],[36,'Home'],[33,'PgUp']].forEach(([c,t],i)=>k(c,t,n+48*i,62));
+ [[46,'Del'],[35,'End'],[34,'PgDn']].forEach(([c,t],i)=>k(c,t,n+48*i,110));
+ k(38,'↑',n+48,206);k(37,'←',n,254);k(40,'↓',n+48,254);k(39,'→',n+96,254);
+ const z=908;
+ [[144,'Num'],[111,'/'],[106,'*'],[109,'-']].forEach(([c,t],i)=>k(c,t,z+48*i,62));
+ for(let r=0;r<3;r++)for(let i=0;i<3;i++){let v=(2-r)*3+i+1;k(96+v,String(v),z+48*i,110+48*r);}
+ k(107,'+',z+144,110,44,92);k(13,'Enter',z+144,206,44,92);
+ k(96,'0',z,254,92);k(110,'.',z+96,254);
+ return l;
+}
 const templates={
+ full:keyboardFull(),
  keyboard:{width:360,height:224,items:[item('key',81,'Q',8,8),item('key',87,'W',58,8),item('key',69,'E',108,8),item('key',82,'R',158,8),item('key',65,'A',8,58),item('key',83,'S',58,58),item('key',68,'D',108,58),item('key',70,'F',158,58),item('key',160,'Shift',8,108,94),item('key',67,'C',108,108),item('key',32,'Space',8,158,194),item('mouse',1,'LMB',216,8,64,94),item('mouse',2,'RMB',286,8,66,94),item('wheel',1,'Wheel +',216,108,136,44),item('wheel',-1,'Wheel -',216,158,136,44)]},
  mouse:{width:252,height:214,items:[item('mouse',1,'LMB',8,8,112,84),item('mouse',2,'RMB',132,8,112,84),item('mouse',4,'MMB',8,104,76,48),item('wheel',1,'Wheel +',88,104,76,48),item('wheel',-1,'Wheel -',168,104,76,48),item('mouse',5,'MB4',8,164,112,42),item('mouse',6,'MB5',132,164,112,42)]},
  pad:{width:420,height:244,items:[item('trigger',4,'LT',12,8,150,26),item('trigger',5,'RT',258,8,150,26),item('pad',9,'LB',12,42,150,32),item('pad',10,'RB',258,42,150,32),item('pad',11,'↑',62,82),item('pad',13,'←',12,126),item('pad',12,'↓',62,170),item('pad',14,'→',112,126),item('pad',3,'Y',310,82),item('pad',2,'X',260,126),item('pad',1,'B',360,126),item('pad',0,'A',310,170),item('stick',0,'L',162,116,46,46),item('stick',2,'R',214,116,46,46),item('pad',4,'Back',165,82,42,28),item('pad',6,'Start',213,82,42,28),item('pad',7,'L3',162,170,46,30),item('pad',8,'R3',214,170,46,30)]}
 };
-const tips={key:'Windows VK: A–Z = 65–90; цифры 48–57; Space 32; Shift 160; Ctrl 162.',mouse:'1 = ЛКМ, 2 = ПКМ, 4 = средняя, 5/6 = боковые.',wheel:'1 = вверх, -1 = вниз.',pad:'SDL: 0 A, 1 B, 2 X, 3 Y, 4 Back, 6 Start, 7/8 L3/R3, 9/10 LB/RB, 11–14 крестовина.',stick:'0 = левый, 2 = правый.',trigger:'4 = левый, 5 = правый.',label:'Код не используется.'};
-let layout=structuredClone(templates.keyboard),sel=0,testing=false,lit=new Set(),drag=null,scale=1;
+const tips={key:'Выбери клавишу в списке. Код можно указать вручную. Enter и Num Enter имеют общий VK; поддержка Fn зависит от клавиатуры.',mouse:'1 = ЛКМ, 2 = ПКМ, 4 = средняя, 5/6 = боковые.',wheel:'1 = вверх, -1 = вниз.',pad:'SDL: 0 A, 1 B, 2 X, 3 Y, 4 Back, 6 Start, 7/8 L3/R3, 9/10 LB/RB, 11–14 крестовина.',stick:'0 = левый, 2 = правый.',trigger:'4 = левый, 5 = правый.',label:'Код не используется.'};
+let layout=structuredClone(templates.full),sel=0,testing=false,lit=new Set(),drag=null,scale=1,selectionMode=false,selected=new Set();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function valid(l){
  return Number.isInteger(l.width)&&Number.isInteger(l.height)&&l.width>=32&&l.height>=32&&l.width<=2048&&l.height<=2048&&Array.isArray(l.items)&&l.items.length>=1&&l.items.length<=256&&l.items.every(i=>{
@@ -38,11 +74,12 @@ function render(){
  scale=Math.min(1,Math.max(.15,(el('workspace').clientWidth-50)/layout.width));
  const c=el('canvas');c.style.width=layout.width*scale+'px';c.style.height=layout.height*scale+'px';c.replaceChildren();
  layout.items.forEach((i,n)=>{
-  let b=document.createElement('div');b.className='item '+i.kind+(sel===n?' sel':'')+(lit.has(n)?' on':'');
+  let b=document.createElement('div');b.className='item '+i.kind+(sel===n&&!selectionMode?' sel':'')+(selected.has(n)&&selectionMode?' marked':'')+(lit.has(n)?' on':'');b.title=i.kind==='key'?(keyNames.get(i.code)||'VK '+i.code):i.label;
   Object.assign(b.style,{left:i.x*scale+'px',top:i.y*scale+'px',width:i.w*scale+'px',height:i.h*scale+'px',fontSize:clamp(i.h*.40*scale,8,20)+'px'});
   const s=document.createElement('span');s.textContent=i.label;b.append(s);c.append(b);
   b.onpointerdown=e=>{
    e.preventDefault();if(testing){lit.has(n)?lit.delete(n):lit.add(n);render();return;}
+   if(selectionMode){selected.has(n)?selected.delete(n):selected.add(n);sel=n;render();return;}
    sel=n;fill();document.querySelectorAll('.item').forEach((node,index)=>node.classList.toggle('sel',index===n));
    drag={n,x:e.clientX,y:e.clientY,ox:i.x,oy:i.y,scale,el:b};b.setPointerCapture(e.pointerId);
   };
@@ -59,7 +96,9 @@ function render(){
 function fill(){
  const i=layout.items[sel];el('fields').style.opacity=i?1:.45;
  for(const id of ['kind','code','label','x','y','w','h','normal','pressed']){el(id).disabled=!i;el(id).value=i?(i[id]??''):'';}
- el('codes').textContent=i?tips[i.kind]:'Выбери элемент';el('remove').disabled=!i||layout.items.length===1;el('duplicate').disabled=!i||layout.items.length>=256;
+ el('pickLabel').style.display=i?.kind==='key'?'flex':'none';el('keyPick').disabled=!i||i.kind!=='key';el('keyPick').value=i?.kind==='key'&&keyNames.has(i.code)?String(i.code):'';
+ el('count').textContent=selectionMode?('Выбрано: '+selected.size+' из '+layout.items.length):('Элементов: '+layout.items.length);el('keep').disabled=!selectionMode||selected.size===0;el('deleteMany').disabled=!selectionMode||selected.size===0||selected.size===layout.items.length;el('addKey').disabled=layout.items.length>=256;
+ el('codes').textContent=i?tips[i.kind]:'Выбери элемент';el('remove').disabled=!i||layout.items.length===1||selectionMode;el('duplicate').disabled=!i||layout.items.length>=256||selectionMode;
 }
 for(const id of ['kind','code','label','x','y','w','h','normal','pressed']){
  el(id).onchange=()=>{
@@ -71,13 +110,51 @@ for(const id of ['kind','code','label','x','y','w','h','normal','pressed']){
  };
 }
 for(const id of ['width','height'])el(id).onchange=()=>{const old=layout[id];layout[id]=Number(el(id).value);if(!valid(layout)){layout[id]=old;status('Размер холста должен вмещать все элементы.',true)}render()};
-el('add').onclick=()=>{if(layout.items.length>=256)return;layout.items.push(item('key',65,'A',0,0,Math.min(44,layout.width),Math.min(44,layout.height)));sel=layout.items.length-1;render()};
-el('duplicate').onclick=()=>{let i={...layout.items[sel]};i.x=clamp(i.x+10,0,layout.width-i.w);i.y=clamp(i.y+10,0,layout.height-i.h);layout.items.push(i);sel=layout.items.length-1;render()};
-el('remove').onclick=()=>{if(layout.items.length<=1)return;layout.items.splice(sel,1);sel=Math.min(sel,layout.items.length-1);lit.clear();render()};
-el('load').onclick=()=>{if(!confirm('Заменить текущую раскладку выбранным шаблоном?'))return;layout=structuredClone(templates[el('template').value]);lit.clear();sel=0;render()};
-el('test').onclick=()=>{testing=!testing;lit.clear();el('test').textContent='Тест подсветки: '+(testing?'вкл':'выкл');render()};
+function populate(select){
+ for(const [name,list] of keyGroups){
+  const group=document.createElement('optgroup');group.label=name;
+  for(const [code,label] of list){const o=document.createElement('option');o.value=String(code);o.textContent=label;group.append(o);}
+  select.append(group);
+ }
+}
+populate(el('keyPick'));populate(el('addKey'));
+function resetSelection(){selected.clear();lit.clear();testing=false;el('test').textContent='Тест подсветки: выкл';selectionMode=false;el('selectMode').setAttribute('aria-pressed','false');el('selectMode').textContent='Выбрать несколько';}
+function addByCode(code){
+ if(layout.items.length>=256)return;
+ resetSelection();const w=Math.min(44,layout.width),h=Math.min(44,layout.height);
+ let x=0,y=0,found=false;
+ for(let yy=4;yy+h<=layout.height&&!found;yy+=48)for(let xx=4;xx+w<=layout.width;xx+=48){
+  if(!layout.items.some(i=>xx<i.x+i.w&&xx+w>i.x&&yy<i.y+i.h&&yy+h>i.y)){x=xx;y=yy;found=true;break;}
+ }
+ if(!found&&layout.height+h+8<=2048){x=4;y=layout.height+4;layout.height+=h+8;} 
+ layout.items.push(item('key',code,keyNames.get(code)||'VK '+code,x,y,w,h));sel=layout.items.length-1;render();status('Клавиша добавлена. Перемести её в нужное место.');
+}
+el('add').onclick=()=>addByCode(65);
+el('addKey').onchange=()=>{if(el('addKey').value){addByCode(Number(el('addKey').value));el('addKey').value='';}};
+el('keyPick').onchange=()=>{const i=layout.items[sel],val=el('keyPick').value;if(!i||!val)return;i.kind='key';i.code=Number(val);i.label=keyNames.get(i.code);render();status('Клавиша изменена.');};
+el('selectMode').onclick=()=>{selectionMode=!selectionMode;selected.clear();testing=false;lit.clear();el('test').textContent='Тест подсветки: выкл';el('selectMode').setAttribute('aria-pressed',String(selectionMode));el('selectMode').textContent=selectionMode?'Множественный выбор: вкл':'Выбрать несколько';render();};
+function filterSelected(keep){
+ if(!selectionMode||!selected.size)return;
+ const items=layout.items.filter((_,n)=>selected.has(n)===keep);if(!items.length)return;
+ layout.items=items;resetSelection();sel=0;render();status('Осталось элементов: '+items.length+'. При необходимости обрежь пустое место.');
+}
+el('keep').onclick=()=>filterSelected(true);el('deleteMany').onclick=()=>filterSelected(false);
+el('trim').onclick=()=>{
+ const x=Math.min(...layout.items.map(i=>i.x)),y=Math.min(...layout.items.map(i=>i.y));
+ const right=Math.max(...layout.items.map(i=>i.x+i.w)),bottom=Math.max(...layout.items.map(i=>i.y+i.h));
+ for(const i of layout.items){i.x=i.x-x+4;i.y=i.y-y+4;}
+ layout.width=Math.min(2048,Math.max(32,Math.ceil(right-x+8)));layout.height=Math.min(2048,Math.max(32,Math.ceil(bottom-y+8)));
+ // When content spans the maximum canvas size, omit the padding for that axis.
+ if(right-x+8>2048)for(const i of layout.items)i.x-=4;
+ if(bottom-y+8>2048)for(const i of layout.items)i.y-=4;
+ render();status('Пустые края обрезаны.');
+};
+el('duplicate').onclick=()=>{resetSelection();let i={...layout.items[sel]};i.x=clamp(i.x+10,0,layout.width-i.w);i.y=clamp(i.y+10,0,layout.height-i.h);layout.items.push(i);sel=layout.items.length-1;render()};
+el('remove').onclick=()=>{if(layout.items.length<=1)return;layout.items.splice(sel,1);sel=Math.min(sel,layout.items.length-1);resetSelection();render()};
+el('load').onclick=()=>{if(!confirm('Заменить текущую раскладку выбранным шаблоном?'))return;layout=structuredClone(templates[el('template').value]);resetSelection();sel=0;render()};
+el('test').onclick=()=>{const next=!testing;resetSelection();testing=next;lit.clear();el('test').textContent='Тест подсветки: '+(testing?'вкл':'выкл');render()};
 el('open').onclick=()=>el('file').click();
-el('file').onchange=async()=>{try{const f=el('file').files[0];if(!f)return;if(f.size>1048576)throw Error('Файл слишком большой');const l=JSON.parse(await f.text());if(!valid(l))throw Error('Некорректная раскладка');layout=l;sel=0;lit.clear();render();status('Раскладка загружена.')}catch(e){status(e.message,true)}finally{el('file').value=''}};
+el('file').onchange=async()=>{try{const f=el('file').files[0];if(!f)return;if(f.size>1048576)throw Error('Файл слишком большой');const l=JSON.parse(await f.text());if(!valid(l))throw Error('Некорректная раскладка');layout=l;sel=0;resetSelection();render();status('Раскладка загружена.')}catch(e){status(e.message,true)}finally{el('file').value=''}};
 el('save').onclick=()=>{if(!valid(layout)){status('Исправь ошибки перед сохранением.',true);return}const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(layout,null,2)],{type:'application/json'}));a.href=url;a.download='shadows-layout.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('JSON подготовлен к сохранению. Укажи его в OBS.')};
 window.addEventListener('resize',render);render();
 </script></body></html>
