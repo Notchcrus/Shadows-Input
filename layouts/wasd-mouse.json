@@ -1,0 +1,105 @@
+{
+  "width": 304,
+  "height": 160,
+  "items": [
+    {
+      "kind": "key",
+      "code": 87,
+      "label": "W",
+      "x": 58,
+      "y": 8,
+      "w": 44,
+      "h": 44
+    },
+    {
+      "kind": "key",
+      "code": 65,
+      "label": "A",
+      "x": 8,
+      "y": 58,
+      "w": 44,
+      "h": 44
+    },
+    {
+      "kind": "key",
+      "code": 83,
+      "label": "S",
+      "x": 58,
+      "y": 58,
+      "w": 44,
+      "h": 44
+    },
+    {
+      "kind": "key",
+      "code": 68,
+      "label": "D",
+      "x": 108,
+      "y": 58,
+      "w": 44,
+      "h": 44
+    },
+    {
+      "kind": "key",
+      "code": 81,
+      "label": "Q",
+      "x": 8,
+      "y": 8,
+      "w": 44,
+      "h": 44
+    },
+    {
+      "kind": "key",
+      "code": 69,
+      "label": "E",
+      "x": 108,
+      "y": 8,
+      "w": 44,
+      "h": 44
+    },
+    {
+      "kind": "key",
+      "code": 32,
+      "label": "Space",
+      "x": 8,
+      "y": 108,
+      "w": 144,
+      "h": 44
+    },
+    {
+      "kind": "mouse",
+      "code": 1,
+      "label": "LMB",
+      "x": 162,
+      "y": 8,
+      "w": 64,
+      "h": 94
+    },
+    {
+      "kind": "mouse",
+      "code": 2,
+      "label": "RMB",
+      "x": 232,
+      "y": 8,
+      "w": 64,
+      "h": 94
+    },
+    {
+      "kind": "wheel",
+      "code": 1,
+      "label": "Wheel +",
+      "x": 162,
+      "y": 108,
+      "w": 64,
+      "h": 44
+    },
+    {
+      "kind": "wheel",
+      "code": -1,
+      "label": "Wheel -",
+      "x": 232,
+      "y": 108,
+      "w": 64,
+      "h": 44
+    }
+  ]
+}

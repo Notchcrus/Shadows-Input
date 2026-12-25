@@ -1,0 +1,5 @@
+.build-obs-33.0.3/
+dist/
+build/
+*.user
+*.pdb

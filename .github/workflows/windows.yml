@@ -1,0 +1,21 @@
+name: Build Shadows Input for OBS 33.0.3
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build against OBS 33.0.3
+        shell: pwsh
+        run: ./build-windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Shadows-Input-1.0-OBS-33.0.3-Windows-x64
+          path: dist/
+          if-no-files-found: error
