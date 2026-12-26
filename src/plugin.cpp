@@ -27,6 +27,7 @@
 #include <mutex>
 #include <vector>
 #include "core.hpp"
+#include "appearance.hpp"
 
 OBS_DECLARE_MODULE()
 OBS_MODULE_USE_DEFAULT_LOCALE("shadows-input", "en-US")
@@ -54,6 +55,8 @@ struct Config {
     bool enabled=true, onlyLive=false;
     int mode=0, keyboard=0, padType=0, slot=0, opacity=100, deadzone=15, fps=30;
     QColor idle{24,29,42,220}, active{124,72,255,255}, text{245,247,255,255};
+    int language=shadows::English, design=shadows::Custom;
+    bool isCustom=false, translateCustom=false;
     Layout layout;
     QString error;
 };
@@ -242,15 +245,61 @@ void update(void *data,obs_data_t *s){
     c.mode=std::clamp(int(obs_data_get_int(s,"mode")),0,3);c.keyboard=int(obs_data_get_int(s,"keyboard"));
     c.padType=int(obs_data_get_int(s,"pad_style"));c.slot=std::clamp(int(obs_data_get_int(s,"slot")),0,3);
     c.opacity=std::clamp(int(obs_data_get_int(s,"opacity")),0,100);c.deadzone=std::clamp(int(obs_data_get_int(s,"deadzone")),0,90);c.fps=std::clamp(int(obs_data_get_int(s,"fps")),15,60);
+    c.language=std::clamp(int(obs_data_get_int(s,"key_language")),int(shadows::English),int(shadows::Spanish));
+    c.design=std::clamp(int(obs_data_get_int(s,"design")),int(shadows::Custom),int(shadows::Light));
+    c.translateCustom=obs_data_get_bool(s,"translate_custom");
     c.idle=color(s,"idle");c.active=color(s,"active");c.text=color(s,"text");
     c.layout=preset(c.mode,c.keyboard,c.padType==1);
     QString path=QString::fromUtf8(obs_data_get_string(s,"layout"));
-    if(!path.isEmpty()&&!custom_layout(path,c.layout))c.error=tr("InvalidLayout");
+    if(!path.isEmpty()){
+        c.isCustom=custom_layout(path,c.layout);
+        if(!c.isCustom)c.error=tr("InvalidLayout");
+    }
     std::lock_guard<std::mutex> l(p->lock);p->cfg=std::move(c);++p->revision;
 }
-bool pressed(const Item &i,const Pad &p,uint64_t now){
+HKL foreground_layout(){
+    HWND window=GetForegroundWindow();
+    DWORD thread=window?GetWindowThreadProcessId(window,nullptr):0;
+    return GetKeyboardLayout(thread);
+}
+int physical_vk(const Item &i, HKL hkl, bool physical){
+    if(physical&&i.kind==KEY&&hkl){
+        if(const auto *k=shadows::legend(i.code)){
+            UINT vk=MapVirtualKeyExW(k->scan,MAPVK_VSC_TO_VK_EX,hkl);
+            if(vk>0&&vk<=254)return int(vk);
+        }
+    }
+    return i.code;
+}
+QString key_label(const Item &i, int language, HKL hkl, bool translate){
+    if(i.kind!=KEY||!translate||language==shadows::English)return i.label;
+    const auto *k=shadows::legend(i.code);
+    if(!k)return i.label;
+    if(language==shadows::Auto){
+        if(!hkl)return i.label;
+        // An empty, synthetic modifier state returns the unshifted legend,
+        // not the user's typed text. Bit 2 prevents changes to dead-key state.
+        BYTE state[256]{};
+        wchar_t out[8]{};
+        UINT vk=MapVirtualKeyExW(k->scan,MAPVK_VSC_TO_VK_EX,hkl);
+        if(!vk)return i.label;
+        int n=ToUnicodeEx(vk,k->scan,state,out,8,4,hkl);
+        if(n==0)return i.label;
+        QString label=QString::fromWCharArray(out,std::min(n<0?-n:n,8)).toUpper();
+        return label.isEmpty()||label.at(0).isSpace()||!label.at(0).isPrint()?i.label:label;
+    }
+    const char *name=shadows::translated(*k,language);
+    if(!name)return i.label;
+    QString other=QString::fromUtf8(name);
+    if(language==shadows::EnglishRussian||language==shadows::EnglishUkrainian){
+        return other==i.label?i.label:i.label+"\n"+other;
+    }
+    return other;
+}
+QColor rgba(uint32_t c){return QColor((c>>24)&255,(c>>16)&255,(c>>8)&255,c&255);}
+bool pressed(const Item &i,const Pad &p,uint64_t now,int vk){
     switch(i.kind){
-    case KEY:case MOUSE: return (GetAsyncKeyState(i.code)&0x8000)!=0;
+    case KEY:case MOUSE: return (GetAsyncKeyState(vk)&0x8000)!=0;
     case WHEEL:return shadows::wheel_active(now,(i.code>0?wheelUp:wheelDown).load());
     case PAD:return p.connected&&p.b[i.code];
     case TRIGGER:return p.connected&&p.a[i.code]>2000;
@@ -261,25 +310,53 @@ bool pressed(const Item &i,const Pad &p,uint64_t now){
 QImage paint(const Config &c,const Pad &pad,uint64_t now){
     QImage img(c.layout.w,c.layout.h,QImage::Format_ARGB32_Premultiplied);img.fill(Qt::transparent);
     QPainter painter(&img);painter.setRenderHint(QPainter::Antialiasing);painter.setOpacity(c.opacity/100.0);
+    const bool translate=!c.isCustom||c.translateCustom;
+    HKL hkl=translate?foreground_layout():nullptr;
+    const shadows::Theme *theme=c.design==shadows::Custom?nullptr:&shadows::themes[c.design-1];
+    const QColor idle=theme?rgba(theme->idle):c.idle, active=theme?rgba(theme->active):c.active;
+    const QColor text=theme?rgba(theme->text):c.text;
     for(const Item &i:c.layout.items){
-        const QRectF r=i.rect.adjusted(1,1,-1,-1); const bool down=pressed(i,pad,now);
+        const QRectF r=i.rect.adjusted(1,1,-1,-1);
+        const bool down=pressed(i,pad,now,physical_vk(i,hkl,translate));
         const QImage &skin=down&&!i.pressed.isNull()?i.pressed:i.normal;
         if(!skin.isNull()){painter.drawImage(r,skin);continue;}
         if(i.kind!=LABEL){
-            painter.setPen(QPen(down?c.active.lighter(150):c.idle.lighter(155),1.5));painter.setBrush(down?c.active:c.idle);
-            painter.drawRoundedRect(r,7,7);
+            const double rad=theme?theme->radius:7;
+            const QColor edge=theme?rgba(down?theme->activeBorder:theme->border):(down?active.lighter(150):idle.lighter(155));
+            if(theme&&theme->shadow){
+                painter.setPen(Qt::NoPen);painter.setBrush(QColor(0,0,0,110));
+                painter.drawRoundedRect(r.translated(0,2),rad,rad);
+            }
+            if(theme&&theme->glow&&down){
+                QColor glow=edge;glow.setAlpha(80);
+                painter.setPen(QPen(glow,5));painter.setBrush(Qt::NoBrush);
+                painter.drawRoundedRect(r,rad,rad);
+            }
+            painter.setPen(QPen(edge,theme?double(theme->line):1.5));painter.setBrush(down?active:idle);
+            painter.drawRoundedRect(r,rad,rad);
         }
         if(i.kind==STICK){
             const auto v=shadows::stick(pad.a[i.code],pad.a[i.code+1],c.deadzone/100.f);
             const QPointF center=r.center();double radius=std::min(r.width(),r.height())/2-4;
-            painter.setBrush(c.idle.darker(150));painter.setPen(QPen(c.text,1));painter.drawEllipse(center,radius,radius);
-            painter.setBrush(c.active);painter.setPen(Qt::NoPen);painter.drawEllipse(center+QPointF(v.x*radius*.65,v.y*radius*.65),radius*.32,radius*.32);
+            painter.setBrush(idle.darker(150));painter.setPen(QPen(text,1));painter.drawEllipse(center,radius,radius);
+            painter.setBrush(active);painter.setPen(Qt::NoPen);painter.drawEllipse(center+QPointF(v.x*radius*.65,v.y*radius*.65),radius*.32,radius*.32);
         }else{
             if(i.kind==TRIGGER){
-                const double v=shadows::trigger(pad.a[i.code]);auto fill=r.adjusted(3,3,-3,-3);fill.setWidth(fill.width()*v);painter.setPen(Qt::NoPen);painter.setBrush(c.active);painter.drawRoundedRect(fill,4,4);
+                const double v=shadows::trigger(pad.a[i.code]);auto fill=r.adjusted(3,3,-3,-3);fill.setWidth(fill.width()*v);painter.setPen(Qt::NoPen);painter.setBrush(active);painter.drawRoundedRect(fill,4,4);
             }
-            QFont font("Segoe UI");font.setPixelSize(std::clamp(int(r.height()*.40),10,20));font.setWeight(QFont::DemiBold);painter.setFont(font);painter.setPen(c.text);
-            painter.drawText(r.adjusted(3,2,-3,-2),Qt::AlignCenter,painter.fontMetrics().elidedText(i.label,Qt::ElideRight,int(r.width()-6)));
+            QString label=key_label(i,c.language,hkl,translate);
+            const auto lines=label.split('\n');
+            QFont font(theme&&c.design==shadows::Retro?"Consolas":"Segoe UI");
+            font.setPixelSize(std::clamp(int(r.height()*(lines.size()>1?.29:.40)),8,20));
+            font.setWeight(theme&&theme->bold?QFont::Bold:theme?QFont::Medium:QFont::DemiBold);
+            painter.setFont(font);
+            painter.setPen(theme&&down?rgba(theme->activeText):text);
+            auto area=r.adjusted(3,2,-3,-2);
+            const double lineHeight=area.height()/lines.size();
+            for(int n=0;n<lines.size();++n){
+                QRectF row(area.x(),area.y()+lineHeight*n,area.width(),lineHeight);
+                painter.drawText(row,Qt::AlignCenter,painter.fontMetrics().elidedText(lines[n],Qt::ElideRight,std::max(0,int(row.width()))));
+            }
         }
     }
     if(!c.error.isEmpty()){painter.setOpacity(1);painter.fillRect(QRect(0,0,img.width(),30),QColor(110,28,34,235));painter.setPen(Qt::white);QFont f("Segoe UI");f.setPixelSize(14);painter.setFont(f);painter.drawText(QRect(6,0,img.width()-12,30),Qt::AlignVCenter,c.error);}
@@ -311,6 +388,8 @@ void render(void*d,gs_effect_t*){
 }
 void defaults(obs_data_t *s){
     obs_data_set_default_bool(s,"enabled",true);obs_data_set_default_bool(s,"only_live",false);
+    obs_data_set_default_int(s,"key_language",shadows::English);obs_data_set_default_int(s,"design",shadows::Custom);
+    obs_data_set_default_bool(s,"translate_custom",false);
     obs_data_set_default_int(s,"mode",0);obs_data_set_default_int(s,"keyboard",0);obs_data_set_default_int(s,"pad_style",0);
     obs_data_set_default_int(s,"slot",0);obs_data_set_default_int(s,"opacity",100);obs_data_set_default_int(s,"fps",30);obs_data_set_default_int(s,"deadzone",15);
     obs_data_set_default_int(s,"idle",0xDC2A1D18);obs_data_set_default_int(s,"active",0xFFFF487C);obs_data_set_default_int(s,"text",0xFFFFF7F5);
@@ -322,12 +401,22 @@ obs_properties_t *properties(void*){
     auto *m=obs_properties_add_list(p,"mode",obs_module_text("Mode"),OBS_COMBO_TYPE_LIST,OBS_COMBO_FORMAT_INT);
     option(m,"Keyboard",0);option(m,"Mouse",1);option(m,"Gamepad",2);option(m,"Combined",3);
     auto *k=obs_properties_add_list(p,"keyboard",obs_module_text("Layout"),OBS_COMBO_TYPE_LIST,OBS_COMBO_FORMAT_INT);option(k,"Gaming",0);option(k,"Full",1);
+    auto *lang=obs_properties_add_list(p,"key_language",obs_module_text("KeyLanguage"),OBS_COMBO_TYPE_LIST,OBS_COMBO_FORMAT_INT);
+    option(lang,"LangEnglish",shadows::English);option(lang,"LangRussian",shadows::Russian);option(lang,"LangUkrainian",shadows::Ukrainian);
+    option(lang,"LangGerman",shadows::German);option(lang,"LangFrench",shadows::French);option(lang,"LangSpanish",shadows::Spanish);
+    option(lang,"LangAuto",shadows::Auto);option(lang,"LangDualRU",shadows::EnglishRussian);option(lang,"LangDualUA",shadows::EnglishUkrainian);
+    obs_properties_add_bool(p,"translate_custom",obs_module_text("TranslateCustom"));
+    auto *design=obs_properties_add_list(p,"design",obs_module_text("Design"),OBS_COMBO_TYPE_LIST,OBS_COMBO_FORMAT_INT);
+    option(design,"DesignCustom",shadows::Custom);option(design,"DesignNeon",shadows::Neon);
+    option(design,"DesignShadow",shadows::Shadow);option(design,"DesignMinimal",shadows::Minimal);
+    option(design,"DesignRetro",shadows::Retro);option(design,"DesignLight",shadows::Light);
     auto *g=obs_properties_add_list(p,"pad_style",obs_module_text("PadStyle"),OBS_COMBO_TYPE_LIST,OBS_COMBO_FORMAT_INT);option(g,"Xbox",0);option(g,"PlayStation",1);
     obs_properties_add_int_slider(p,"slot",obs_module_text("Slot"),0,3,1);
     obs_properties_add_int_slider(p,"deadzone",obs_module_text("Deadzone"),0,90,1);
     obs_properties_add_int_slider(p,"fps",obs_module_text("FPS"),15,60,1);
     obs_properties_add_int_slider(p,"opacity",obs_module_text("Opacity"),0,100,1);
     obs_properties_add_color_alpha(p,"idle",obs_module_text("Idle"));obs_properties_add_color_alpha(p,"active",obs_module_text("Active"));obs_properties_add_color_alpha(p,"text",obs_module_text("Text"));
+    obs_properties_add_text(p,"theme_note",obs_module_text("ThemeNote"),OBS_TEXT_INFO);
     obs_properties_add_path(p,"layout",obs_module_text("Custom"),OBS_PATH_FILE,"JSON (*.json)",nullptr);
     obs_properties_add_text(p,"warning",obs_module_text("Privacy"),OBS_TEXT_INFO);
     return p;
@@ -341,7 +430,7 @@ bool obs_module_load(void){
     timer=new QTimer();timer->setTimerType(Qt::PreciseTimer);QObject::connect(timer,&QTimer::timeout,input_tick);timer->start(16);
     obs_source_info info{};info.id=ID;info.type=OBS_SOURCE_TYPE_INPUT;info.output_flags=OBS_SOURCE_VIDEO;
     info.get_name=name;info.create=create;info.destroy=destroy;info.update=update;info.get_defaults=defaults;info.get_properties=properties;info.get_width=width;info.get_height=height;info.video_render=render;
-    obs_register_source(&info);blog(LOG_INFO,"[Shadows Input] 1.0 development build for OBS 33.0.3 loaded");return true;
+    obs_register_source(&info);blog(LOG_INFO,"[Shadows Input] 1.1.0 build for OBS 33.0.3 loaded");return true;
 }
 void obs_module_unload(void){
     if(timer){timer->stop();delete timer;timer=nullptr;}

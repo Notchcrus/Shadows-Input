@@ -93,6 +93,6 @@ foreach($f in @("install-windows.ps1","INSTALL.cmd","layout-editor.html","README
 }
 # Store exact build provenance and plugin checksum in the distribution.
 $hash = (Get-FileHash (Join-Path $OutputDir "shadows-input/shadows-input.dll") -Algorithm SHA256).Hash
-@{plugin="Shadows Input";plugin_version="1.0.0";obs_version=$obsVersion;obs_commit=$headCommit;architecture="x64";generator=$Generator;toolset=$Toolset;dll_sha256=$hash} |
+@{plugin="Shadows Input";plugin_version="1.1.0";obs_version=$obsVersion;obs_commit=$headCommit;architecture="x64";generator=$Generator;toolset=$Toolset;dll_sha256=$hash} |
     ConvertTo-Json | Set-Content (Join-Path $OutputDir "build-info.json") -Encoding utf8
 Write-Host "Build complete: $OutputDir"
