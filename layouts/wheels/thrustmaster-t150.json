@@ -1,0 +1,33 @@
+{
+  "width": 520,
+  "height": 341,
+  "design": 6,
+  "gamePreset": "assetto",
+  "wheelProfile": "thrustmaster-t150",
+  "items": [
+    {"kind":"label","code":0,"label":"Thrustmaster T150","x":8,"y":8,"w":504,"h":28},
+    {"kind":"steering","code":0,"label":"","x":8,"y":44,"w":176,"h":176},
+    {"kind":"pedal","code":1,"label":"Газ","x":196,"y":44,"w":96,"h":176,"inverted":true},
+    {"kind":"pedal","code":2,"label":"Тормоз","x":300,"y":44,"w":96,"h":176,"inverted":true},
+    {"kind":"joybutton","code":0,"label":"B1","x":8,"y":230,"w":46,"h":30},
+    {"kind":"joybutton","code":1,"label":"B2","x":59,"y":230,"w":46,"h":30},
+    {"kind":"joybutton","code":2,"label":"B3","x":110,"y":230,"w":46,"h":30},
+    {"kind":"joybutton","code":3,"label":"B4","x":161,"y":230,"w":46,"h":30},
+    {"kind":"joybutton","code":4,"label":"B5","x":212,"y":230,"w":46,"h":30},
+    {"kind":"joybutton","code":5,"label":"B6","x":263,"y":230,"w":46,"h":30},
+    {"kind":"joybutton","code":6,"label":"B7","x":314,"y":230,"w":46,"h":30},
+    {"kind":"joybutton","code":7,"label":"B8","x":365,"y":230,"w":46,"h":30},
+    {"kind":"joybutton","code":8,"label":"B9","x":416,"y":230,"w":46,"h":30},
+    {"kind":"joybutton","code":9,"label":"B10","x":467,"y":230,"w":46,"h":30},
+    {"kind":"joybutton","code":10,"label":"B11","x":8,"y":265,"w":46,"h":30},
+    {"kind":"joybutton","code":11,"label":"B12","x":59,"y":265,"w":46,"h":30},
+    {"kind":"joybutton","code":12,"label":"B13","x":110,"y":265,"w":46,"h":30},
+    {"kind":"joybutton","code":13,"label":"B14","x":161,"y":265,"w":46,"h":30},
+    {"kind":"joybutton","code":14,"label":"B15","x":212,"y":265,"w":46,"h":30},
+    {"kind":"joybutton","code":15,"label":"B16","x":263,"y":265,"w":46,"h":30},
+    {"kind":"joyhat","code":0,"label":"↑","x":8,"y":300,"w":54,"h":30},
+    {"kind":"joyhat","code":1,"label":"→","x":67,"y":300,"w":54,"h":30},
+    {"kind":"joyhat","code":2,"label":"↓","x":126,"y":300,"w":54,"h":30},
+    {"kind":"joyhat","code":3,"label":"←","x":185,"y":300,"w":54,"h":30}
+  ]
+}

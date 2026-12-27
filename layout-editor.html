@@ -4,10 +4,135 @@
 <style>
 :root{color-scheme:dark;--bg:#10121a;--panel:#191d29;--line:#343a50;--accent:#a78bfa;--text:#f3f4fd}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}header{padding:20px 26px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;flex-wrap:wrap}h1{font-size:21px;margin:0;font-weight:650}small{color:#a4acc4}.actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}button,input,select{font:inherit;color:inherit;background:#222738;border:1px solid var(--line);border-radius:7px;padding:8px 11px;min-width:0}button{cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:#8056d9;border-color:#8056d9;color:white}button:disabled{opacity:.4;cursor:default}main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;padding:24px;max-width:1450px;margin:auto}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}.toolbar input{width:85px}.workspace{overflow:auto;min-height:420px;display:flex;align-items:center;justify-content:center;background:#10121a;border-radius:8px;border:1px solid var(--line);padding:24px}.canvas{position:relative;flex-shrink:0;background-color:#202331;background-image:linear-gradient(45deg,#2b2f40 25%,transparent 25%),linear-gradient(-45deg,#2b2f40 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#2b2f40 75%),linear-gradient(-45deg,transparent 75%,#2b2f40 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0;outline:1px dashed #666d84;touch-action:none}.item{position:absolute;display:flex;align-items:center;justify-content:center;background:#181d2ae0;border:1.5px solid #555e74;border-radius:7px;overflow:hidden;user-select:none;cursor:move;font-weight:650;white-space:nowrap;touch-action:none}.item.on{background:#7c48ff;border-color:#dec7ff}.item.sel{outline:2px solid #c3a7ff;outline-offset:1px;z-index:2}.item.marked{background:#704bcc;border-color:#c3a7ff;box-shadow:inset 0 0 0 1px #dec7ff}.selection-tools button[aria-pressed="true"]{background:#8056d9;border-color:#bdaaff}.selection-tools{border-bottom:1px solid var(--line);padding-bottom:12px}.key-add{display:flex;flex-direction:column;gap:5px;color:#b9c1d4;font-size:12px;margin-bottom:12px}.key-add select{width:100%}.item.stick::before{content:"";position:absolute;width:75%;height:75%;border:1px solid #95a0ba;border-radius:50%}.item.stick::after{content:"";width:24%;height:24%;border-radius:50%;background:#a78bfa;position:absolute}.item.label{background:transparent;border-color:transparent}.item.stick span{opacity:.5}.item span{overflow:hidden;text-overflow:ellipsis}h2{font-size:15px;margin:0 0 14px}.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form label{display:flex;flex-direction:column;gap:5px;color:#b9c1d4;font-size:12px}.form input,.form select{width:100%;color:var(--text)}.wide{grid-column:1/-1}#status{margin-top:14px;color:#bbc3d9;min-height:22px}.help{font-size:12px;color:#a6aec6;margin:13px 0 0}.danger{color:#fca5a5}.notice{font-size:12px;color:#a6aec6;margin-top:16px}hr{border:0;border-top:1px solid var(--line);margin:18px 0}@media(max-width:850px){main{grid-template-columns:1fr;padding:12px}.workspace{justify-content:flex-start;min-height:300px}header{padding:14px}.actions{margin-left:0}}
+.library{grid-column:1/-1;min-width:0;padding:14px 18px}
+.library summary{cursor:pointer;font-size:16px;font-weight:650;color:#d4c5ff}
+.library .toolbar{margin:12px 0 6px}
+#presetName{width:240px;max-width:100%}
+#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(205px,100%),1fr));gap:12px;max-height:370px;overflow:auto}
+#gallery:not(:empty){margin-top:12px}
+#gallery article{min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:10px}
+#gallery canvas{width:100%;height:92px;object-fit:contain;display:block}
+#gallery strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gallery footer{display:flex;gap:8px;margin-top:8px}
+#gallery button{padding:4px 10px;flex:1}
+#libraryStatus{display:block;overflow-wrap:anywhere}
+main>.card{min-width:0}
+@media(max-width:850px){main{grid-template-columns:minmax(0,1fr)}}
+.folder-source,#folderLabel{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a6aec6}
+#template{max-width:100%;width:min(255px,65vw)}
+.builtin-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.builtin-tools input{flex:1;min-width:160px;max-width:320px}
+#builtinGallery{max-height:470px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#55516e #10121a;padding:2px 5px 8px 2px}
+.builtin-group+ .builtin-group{margin-top:20px}
+.builtin-group h3{margin:0 0 8px;font-size:13px;color:#b9c1d4;font-weight:600}
+.builtin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(224px,100%),1fr));gap:12px}
+.builtin-card{display:flex;flex-direction:column;gap:8px;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px;background:#141824;transition:border-color .16s,background .16s}
+.builtin-card:hover,.builtin-card:focus-within{border-color:#a78bfa;background:#1c2030}
+.builtin-preview{display:block;width:100%;height:auto;aspect-ratio:2/1;background:radial-gradient(ellipse at 50% 45%,#2d2944,#121520 80%);border:1px solid #39364a;border-radius:7px}
+.builtin-card strong{font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.builtin-card small{font-size:11px;line-height:1.4}
+.builtin-card button{margin-top:auto;width:100%;font-size:12px;padding:6px;background:#2d2643;border-color:#51466e}
+.builtin-card button:hover,.builtin-card button:focus-visible{background:#8056d9;border-color:#bdaaff;color:#fff}
+@media(max-width:850px){#builtinGallery{max-height:420px}}
+.design-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:12px}
+.design-tools select{max-width:min(285px,70vw)}
+.design-colors{display:flex;gap:8px;flex-wrap:wrap}
+.design-colors[hidden],#invertLabel[hidden]{display:none}
+.design-colors label{display:flex;align-items:center;gap:4px;font-size:12px}
+.design-colors input{width:38px;height:30px;padding:2px}
+.item{background:transparent!important;border:0!important;border-radius:0;overflow:visible}
+.item.stick::before,.item.stick::after{display:none}
+.item.marked{outline:2px dashed #c3a7ff;box-shadow:none}
+.item canvas{width:100%;height:100%;pointer-events:none;display:block}
+#designCaption{color:#a4acc4;font-size:12px}
+#invertLabel{display:flex;flex-direction:row;align-items:center}
+#invertLabel input{width:auto}
+.live-panel{border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:12px;background:#141824}
+.live-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.live-toolbar select{max-width:260px}.live-toolbar label{font-size:12px;color:#c7cee2}
+.live-toolbar button[aria-pressed="true"]{background:#176f55;border-color:#59d2a1;color:#fff}
+#liveMonitor{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px;margin-top:10px;max-height:180px;overflow:auto}
+.axis-meter{font-size:11px;color:#b9c1d4;display:grid;gap:3px}.axis-meter meter{width:100%;height:8px;accent-color:#a78bfa}
+#liveStatus,#bindStatus,#calStatus{display:block;color:#a6aec6;line-height:1.4;margin-top:6px;overflow-wrap:anywhere}
+#calibration{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+#calibration[hidden],#calCenterLabel[hidden],#rotationLabel[hidden],#calSteering[hidden],#calPedal[hidden],#autoBind[hidden]{display:none}
+#calibration input{width:100%;min-width:0}
+#calibration .toolbar{gap:6px;margin:10px 0}
+#calibration .toolbar button{font-size:12px;padding:6px 9px}
+.wheel-recommendation{display:grid;grid-template-columns:minmax(180px,300px) 1fr;gap:14px;align-items:center;margin-top:12px;padding:12px;border:1px solid #665291;border-radius:9px;background:#211b30}
+.wheel-recommendation[hidden],#itemDeviceLabel[hidden],#pedalDeviceLabel[hidden]{display:none}
+.wheel-recommendation canvas{width:100%;height:auto;display:block;background:#121520;border-radius:7px}
+.wheel-recommendation strong{display:block;color:#f3e9ff;font-size:16px}
+.wheel-recommendation small{display:block;margin:4px 0;color:#bac1d3}
+.wheel-recommendation .toolbar{margin:8px 0 0}.wheel-recommendation select{max-width:100%}
+@media(max-width:850px){.wheel-recommendation{grid-template-columns:1fr}.wheel-recommendation canvas{max-width:400px}}
 </style></head>
-<body><header><div><h1>Shadows Input</h1><small>Редактор раскладки · 1.1</small></div><div class="actions"><button id="open">Открыть JSON</button><input type="file" id="file" accept=".json" hidden><button class="primary" id="save">Сохранить JSON</button></div></header>
-<main><section class="card"><div class="toolbar"><label>Ширина <input id="width" type="number" min="32" max="2048"></label><label>Высота <input id="height" type="number" min="32" max="2048"></label><label>Шаблон <select id="template"><option value="full" selected>Полная клавиатура</option><option value="keyboard">WASD + мышь</option><option value="mouse">Мышь</option><option value="pad">Геймпад</option></select></label><button id="load">Загрузить шаблон</button><button id="test">Тест подсветки: выкл</button></div><div class="toolbar selection-tools"><button id="selectMode" aria-pressed="false">Выбрать несколько</button><button id="keep" disabled>Оставить выбранные</button><button id="deleteMany" disabled>Удалить выбранные</button><button id="trim">Обрезать пустое место</button><small id="count"></small></div><div class="workspace" id="workspace"><div id="canvas" class="canvas"></div></div><div id="status" role="status"></div><p class="help">Щёлкни по клавише, чтобы выбрать её, перетащи мышью или нажми «Удалить». Для быстрого создания своей раскладки включи «Выбрать несколько», отметь нужные кнопки и нажми «Оставить выбранные».</p></section>
-<aside class="card"><h2>Элемент</h2><label class="key-add">Добавить конкретную клавишу<select id="addKey"><option value="">Выбрать клавишу…</option></select></label><div class="toolbar"><button id="add">+ Добавить</button><button id="duplicate">Дублировать</button><button id="remove" class="danger">Удалить</button></div><div id="fields" class="form"><label class="wide">Тип<select id="kind"><option value="key">Клавиша</option><option value="mouse">Кнопка мыши</option><option value="wheel">Колёсико</option><option value="pad">Кнопка геймпада</option><option value="stick">Стик</option><option value="trigger">Триггер</option><option value="label">Надпись</option></select></label><label class="wide" id="pickLabel">Клавиша Windows<select id="keyPick"><option value="">Выбрать клавишу…</option></select></label><label>Код<input type="number" id="code"></label><label>Надпись<input id="label" maxlength="32"></label><label>X<input id="x" type="number"></label><label>Y<input id="y" type="number"></label><label>Ширина<input id="w" type="number"></label><label>Высота<input id="h" type="number"></label><label class="wide">Текстура обычная<input id="normal" placeholder="images/key.png"></label><label class="wide">Текстура нажатия<input id="pressed" placeholder="images/key-on.png"></label></div><p class="help" id="codes"></p><hr><small>Сохрани JSON и укажи его в свойствах источника Shadows Input в OBS. Пути PNG задаются относительно JSON. Редактор не загружает текстуры; их отрисовывает плагин.</small><p class="notice">Shadows Captains · локальный редактор. Нет отправки данных или истории ввода.</p></aside></main>
+<body><header><div><h1>Shadows Input</h1><small>Редактор раскладки · 1.6</small></div><div class="actions"><button id="open">Открыть JSON</button><input type="file" id="file" accept=".json" hidden><button class="primary" id="save">Сохранить JSON</button></div></header>
+<main>
+<details class="card library" open>
+ <summary>Мои шаблоны <small id="total"></small></summary>
+ <div class="toolbar">
+  <input id="presetName" maxlength="80" placeholder="Название шаблона" aria-label="Название шаблона">
+  <button id="storePreset" class="primary">Сохранить шаблон</button>
+  <button id="importPresets">Добавить из JSON</button>
+  <input type="file" multiple accept=".json" id="presetFiles" hidden>
+  <button id="chooseFolder">Выбрать папку</button>
+  <input type="file" id="folderFiles" webkitdirectory multiple hidden>
+  <button id="clearFolder" hidden>Отключить папку</button>
+ </div>
+ <small>Шаблоны хранятся в этом браузере для этой страницы. Для OBS и резервной копии используй «Сохранить JSON». Дизайн входит в экспорт.</small>
+ <small id="folderLabel"></small>
+ <small>Для обновления списка после изменения файлов выбери эту папку повторно.</small>
+ <small id="libraryStatus" role="status"></small>
+ <div id="gallery"></div>
+</details>
+<details class="card library" id="builtinLibrary" open>
+ <summary>Готовые шаблоны <small id="builtinCount"></small></summary>
+ <div class="builtin-tools">
+  <input id="builtinSearch" type="search" placeholder="Найти игру или шаблон…" aria-label="Поиск готовых шаблонов">
+  <select id="builtinCategory" aria-label="Категория шаблонов"><option value="">Все категории</option></select>
+ </div>
+ <div id="builtinGallery"></div>
+</details>
+<section class="card"><div class="toolbar"><label>Ширина <input id="width" type="number" min="32" max="2048"></label><label>Высота <input id="height" type="number" min="32" max="2048"></label><label>Шаблон <select id="template" title="Рекомендуемые наборы клавиш — можно настроить под своё управление"><option value="full" selected>Полная клавиатура</option><option value="keyboard">WASD + мышь</option><option value="mouse">Мышь</option><option value="pad">Геймпад</option></select></label><button id="load">Загрузить шаблон</button><button id="test">Тест подсветки: выкл</button></div><div class="design-tools">
+ <label>Дизайн <select id="layoutDesign"><option value="6">Автоматически — по игре</option><option value="0">Свой дизайн</option><option value="1">Неон</option><option value="2">Shadows</option><option value="3">Минимализм</option><option value="4">Ретро</option><option value="5">Светлый</option></select></label>
+ <div id="designColors" class="design-colors" hidden><label>Обычный <input type="color" id="colorIdle"></label><label>Нажатие <input type="color" id="colorActive"></label><label>Текст <input type="color" id="colorText"></label></div>
+ <span id="designCaption"></span>
+</div>
+<div class="live-panel">
+ <div class="live-toolbar">
+  <button id="liveToggle" aria-pressed="false">Живой ввод: выкл</button>
+  <label>Геймпад <select id="livePad" aria-label="Геймпад для предпросмотра"><option value="">Нет устройства</option></select></label>
+  <label>Руль <select id="liveWheel" aria-label="Руль для предпросмотра"><option value="">Нет устройства</option></select></label>
+ </div>
+ <small id="liveStatus" role="status">Для точных номеров осей SDL открой редактор через Shadows-Input-Editor-Live.exe. В обычном браузере доступ к устройствам зависит от браузера.</small>
+ <div id="liveMonitor"></div>
+<div class="wheel-recommendation" id="wheelRecommendation" hidden>
+ <div id="wheelRecommendationPreview"></div>
+ <div><small>Обнаружен руль</small><strong id="wheelModelName"></strong><small id="wheelModelDetails"></small>
+  <label id="pedalDeviceLabel" hidden>Педали <select id="pedalDevice"><option value="">Оси рулевой базы</option></select></label>
+  <div class="toolbar"><button id="applyWheelProfile" class="primary">Применить раскладку</button></div>
+  <small>Коды осей являются стартовым назначением. Проверь газ, тормоз и сцепление живым вводом перед сохранением.</small>
+ </div></div>
+</div>
+<div class="toolbar selection-tools"><button id="selectMode" aria-pressed="false">Выбрать несколько</button><button id="keep" disabled>Оставить выбранные</button><button id="deleteMany" disabled>Удалить выбранные</button><button id="trim">Обрезать пустое место</button><small id="count"></small></div><div class="workspace" id="workspace" tabindex="0" aria-label="Область проверки клавиш"><div id="canvas" class="canvas"></div></div><div id="status" role="status"></div><p class="help">Щёлкни по клавише, чтобы выбрать её, перетащи мышью или нажми «Удалить». Для быстрого создания своей раскладки включи «Выбрать несколько», отметь нужные кнопки и нажми «Оставить выбранные».</p></section>
+<aside class="card"><h2>Элемент</h2><label class="key-add">Добавить конкретную клавишу<select id="addKey"><option value="">Выбрать клавишу…</option></select></label><div class="toolbar"><button id="add">+ Добавить</button><button id="duplicate">Дублировать</button><button id="remove" class="danger">Удалить</button></div><div id="fields" class="form"><label class="wide">Тип<select id="kind"><option value="key">Клавиша</option><option value="mouse">Кнопка мыши</option><option value="wheel">Колёсико</option><option value="pad">Кнопка геймпада</option><option value="stick">Стик</option><option value="trigger">Триггер</option><option value="label">Надпись</option><option value="steering">Руль — ось</option><option value="pedal">Педаль — ось</option><option value="joybutton">Кнопка руля</option><option value="joyhat">Крестовина руля</option></select></label><label class="wide" id="pickLabel">Клавиша Windows<select id="keyPick"><option value="">Выбрать клавишу…</option></select></label><label>Код<input type="number" id="code"></label><label>Надпись<input id="label" maxlength="32"></label><label class="wide" id="itemDeviceLabel" hidden>Устройство элемента<select id="itemDevice"><option value="">Основной руль</option></select></label><label class="wide" id="invertLabel" hidden><input type="checkbox" id="inverted"> Инверсия оси</label><label>X<input id="x" type="number"></label><label>Y<input id="y" type="number"></label><label>Ширина<input id="w" type="number"></label><label>Высота<input id="h" type="number"></label><label class="wide">Текстура обычная<input id="normal" placeholder="images/key.png"></label><label class="wide">Текстура нажатия<input id="pressed" placeholder="images/key-on.png"></label></div><button id="autoBind" type="button" hidden>Назначить по реальному вводу</button>
+<small id="bindStatus" role="status"></small>
+<section id="calibration" hidden>
+ <h2>Калибровка оси</h2>
+ <small id="calRaw">Текущая ось: —</small>
+ <div class="form">
+  <label>Минимум<input id="axisMin" type="number" min="-1" max="1" step="0.01"></label>
+  <label>Максимум<input id="axisMax" type="number" min="-1" max="1" step="0.01"></label>
+  <label id="calCenterLabel">Центр<input id="axisCenter" type="number" min="-1" max="1" step="0.01"></label>
+  <label id="rotationLabel">Угол, °<input id="axisRotation" type="number" min="90" max="2160" step="30"></label>
+ </div>
+ <div class="toolbar" id="calSteering"><button id="captureLeft">Левый край</button><button id="captureCenter">Центр</button><button id="captureRight">Правый край</button></div>
+ <div class="toolbar" id="calPedal"><button id="captureRest">Педаль отпущена</button><button id="captureFull">Педаль нажата</button></div>
+ <button id="resetCal">Сбросить калибровку</button>
+ <small id="calStatus" role="status">Укажи крайние положения вручную или запиши их с подключённого руля.</small>
+</section>
+<p class="help" id="codes"></p><hr><small>Сохрани JSON и укажи его в свойствах источника Shadows Input в OBS. Пути PNG задаются относительно JSON. Редактор не загружает текстуры; их отрисовывает плагин.</small><p class="notice">Shadows Captains · локальный редактор. Нет отправки данных или истории ввода.</p></aside></main>
 <script>
 "use strict";
 const el=id=>document.getElementById(id);
@@ -53,32 +178,644 @@ const templates={
  mouse:{width:252,height:214,items:[item('mouse',1,'LMB',8,8,112,84),item('mouse',2,'RMB',132,8,112,84),item('mouse',4,'MMB',8,104,76,48),item('wheel',1,'Wheel +',88,104,76,48),item('wheel',-1,'Wheel -',168,104,76,48),item('mouse',5,'MB4',8,164,112,42),item('mouse',6,'MB5',132,164,112,42)]},
  pad:{width:420,height:244,items:[item('trigger',4,'LT',12,8,150,26),item('trigger',5,'RT',258,8,150,26),item('pad',9,'LB',12,42,150,32),item('pad',10,'RB',258,42,150,32),item('pad',11,'↑',62,82),item('pad',13,'←',12,126),item('pad',12,'↓',62,170),item('pad',14,'→',112,126),item('pad',3,'Y',310,82),item('pad',2,'X',260,126),item('pad',1,'B',360,126),item('pad',0,'A',310,170),item('stick',0,'L',162,116,46,46),item('stick',2,'R',214,116,46,46),item('pad',4,'Back',165,82,42,28),item('pad',6,'Start',213,82,42,28),item('pad',7,'L3',162,170,46,30),item('pad',8,'R3',214,170,46,30)]}
 };
-const tips={key:'Выбери клавишу в списке. Код можно указать вручную. Enter и Num Enter имеют общий VK; поддержка Fn зависит от клавиатуры.',mouse:'1 = ЛКМ, 2 = ПКМ, 4 = средняя, 5/6 = боковые.',wheel:'1 = вверх, -1 = вниз.',pad:'SDL: 0 A, 1 B, 2 X, 3 Y, 4 Back, 6 Start, 7/8 L3/R3, 9/10 LB/RB, 11–14 крестовина.',stick:'0 = левый, 2 = правый.',trigger:'4 = левый, 5 = правый.',label:'Код не используется.'};
+// Suggested overlay key sets. Players can adapt them to their own bindings.
+const gameKeyCodes={Tab:9,Enter:13,Esc:27,Space:32,Shift:160,Ctrl:162,Alt:164,Caps:20,Backspace:8,'↑':38,'↓':40,'←':37,'→':39};
+const gameKeyWidths={Tab:68,Shift:76,Ctrl:60,Alt:60,Space:144,Enter:76,Backspace:96,Caps:76};
+function makeGameLayout(rows,withMouse){
+ const items=[];
+ let keyboardWidth=0;
+ rows.forEach((row,index)=>{
+  let x=8;
+  for(const key of row.split(' ')){
+   if(key==='_'){x+=48;continue;}
+   const code=gameKeyCodes[key]??(/^F\d+$/.test(key)?111+Number(key.slice(1)):key.charCodeAt(0));
+   const width=gameKeyWidths[key]??44;
+   items.push(item('key',code,key,x,8+index*48,width,44));
+   x+=width+4;
+  }
+  keyboardWidth=Math.max(keyboardWidth,x);
+ });
+ const height=Math.max(rows.length*48+12,withMouse?164:32);
+ if(withMouse){
+  const x=keyboardWidth+12;
+  items.push(
+   item('mouse',1,'LMB',x,8,64,58),
+   item('mouse',2,'RMB',x+70,8,64,58),
+   item('mouse',4,'MMB',x,72,134,24),
+   item('mouse',5,'MB4',x,102,64,24),
+   item('mouse',6,'MB5',x+70,102,64,24),
+   item('wheel',1,'↑',x,132,64,24),
+   item('wheel',-1,'↓',x+70,132,64,24)
+  );
+ }
+ return {width:keyboardWidth+(withMouse?154:4),height,items};
+}
+const gameGroups=[
+ ['Шутеры и Battle Royale',[
+  ['cs2','Counter-Strike 2',['1 2 3 4 5','Tab Q W E R T','Shift A S D F G','Ctrl Z X C V B','Space'],true],
+  ['valorant','VALORANT',['1 2 3 4','Tab Q W E R','Shift A S D F','Ctrl C X V B','Space'],true],
+  ['apex','Apex Legends',['1 2 3 4','Tab Q W E R T','Shift A S D F G','Ctrl Z X C V','Space'],true],
+  ['fortnite','Fortnite',['1 2 3 4 5 6','Tab Q W E R T','Shift A S D F G','Ctrl Z X C V B','Space'],true],
+  ['pubg','PUBG',['1 2 3 4 5','Tab Q W E R T','Shift A S D F G','Ctrl Z X C V B M','Space Alt'],true],
+  ['warzone','Call of Duty / Warzone',['1 2 3 4','Tab Q W E R T','Shift A S D F G','Ctrl Z X C V B','Space'],true],
+  ['overwatch','Overwatch 2',['1 2','Tab Q W E R','Shift A S D F','Ctrl C V','Space'],true],
+  ['r6','Rainbow Six Siege',['1 2 3 4','Tab Q W E R T','Shift A S D F G','Ctrl Z X C V','Space Alt'],true],
+  ['tarkov','Escape from Tarkov',['1 2 3 4 5 6','Tab Q W E R T Y','Shift A S D F G H','Ctrl Z X C V B N','Space Alt'],true]
+ ]],
+ ['MOBA, стратегии и MMO',[
+  ['lol','League of Legends',['1 2 3 4 5 6 7','Tab Q W E R T','A S D F G','Ctrl Alt Space'],true],
+  ['dota','Dota 2',['1 2 3 4 5 6','Tab Q W E R T','A S D F G H','Z X C V B N','Alt Ctrl Space'],true],
+  ['wow','World of Warcraft',['1 2 3 4 5 6 7 8 9 0','Tab Q W E R T Y','Shift A S D F G H','Ctrl Z X C V B','Space'],true],
+  ['starcraft','StarCraft II',['1 2 3 4 5 6 7 8 9 0','Tab Q W E R T Y U I O P','Shift A S D F G H J K L','Ctrl Z X C V B N M','Space'],true],
+  ['aoe','Age of Empires IV',['1 2 3 4 5 6','Tab Q W E R T','Shift A S D F G','Ctrl Z X C V B','Space'],true]
+ ]],
+ ['Выживание и открытый мир',[
+  ['minecraft','Minecraft',['1 2 3 4 5 6 7 8 9','Tab Q W E R','Shift A S D F','Ctrl Space'],true],
+  ['rust','Rust',['1 2 3 4 5 6','Tab Q W E R T','Shift A S D F G','Ctrl Z X C V B','Space'],true],
+  ['dayz','DayZ',['1 2 3 4 5 6','Tab Q W E R T','Shift A S D F G H','Ctrl Z X C V B N','Space Alt'],true],
+  ['gta','GTA V / GTA Online',['1 2 3 4 5','Tab Q W E R T','Shift A S D F G','Ctrl Z X C V B','Space Alt'],true],
+  ['rdr','Red Dead Redemption 2',['1 2 3 4','Tab Q W E R T','Shift A S D F G','Ctrl Z X C V B','Space Alt'],true],
+  ['genshin','Genshin Impact',['1 2 3 4','Tab Q W E R','Shift A S D F','Space M'],true]
+ ]],
+ ['Гонки, спорт и ритм',[
+  ['forza','Forza Horizon / Motorsport',['Q W E R','A S D F','Shift Ctrl Space'],false],
+  ['assetto','Assetto Corsa / Racing',['↑','← ↓ →','Space Shift Ctrl'],false],
+  ['rocket','Rocket League',['Q W E R','A S D F','Shift Ctrl Space'],true],
+  ['fifa','EA Sports FC',['Q W E R','A S D F','Shift Ctrl Space','← ↑ ↓ →'],false],
+  ['osu','osu!',['Z X'],true],
+  ['mania','osu!mania / 4K',['D F J K'],false],
+  ['geometry','Geometry Dash',['↑ Space'],true],
+  ['platformer','Платформеры',['_ ↑ _','← ↓ →','Z X C Space'],false]
+ ]]
+];
+for(const [category,games] of gameGroups){
+ const group=document.createElement('optgroup');
+ group.label=category;
+ for(const [id,name,rows,mouse] of games){
+  templates[id]=makeGameLayout(rows,mouse);
+  const option=document.createElement('option');
+  option.value=id;option.textContent=name;group.append(option);
+ }
+ el('template').append(group);
+}
+const nativeThemes={"1":{"idle":"#071B28E8","active":"#36E0F3FF","text":"#B9F9FFFF","activeText":"#05232DFF","border":"#1486A4FF","activeBorder":"#C2FFFFFF","radius":9,"line":2,"bold":true,"glow":true,"shadow":false,"frame":"Standard","font":"Segoe UI"},"2":{"idle":"#1C132FEF","active":"#884BF3FF","text":"#F8F1FFFF","activeText":"#FFFFFFFF","border":"#59408AFF","activeBorder":"#D5B6FFFF","radius":10,"line":2,"bold":true,"glow":false,"shadow":true,"frame":"Standard","font":"Segoe UI"},"3":{"idle":"#10131A55","active":"#F4F7FFFF","text":"#F4F7FFFF","activeText":"#111827FF","border":"#E2E8F0B0","activeBorder":"#FFFFFFFF","radius":3,"line":1,"bold":false,"glow":false,"shadow":false,"frame":"Standard","font":"Segoe UI"},"4":{"idle":"#30251AFF","active":"#FFC260FF","text":"#FFE5A7FF","activeText":"#30200AFF","border":"#806642FF","activeBorder":"#FFE2A8FF","radius":2,"line":2,"bold":true,"glow":false,"shadow":true,"frame":"Standard","font":"Consolas"},"5":{"idle":"#F0F3F8F5","active":"#245BC7FF","text":"#202B41FF","activeText":"#FFFFFFFF","border":"#A5B2C6FF","activeBorder":"#153B8DFF","radius":8,"line":1,"bold":false,"glow":false,"shadow":true,"frame":"Standard","font":"Segoe UI"},"100":{"idle":"#27323CED","active":"#F4A43EFF","text":"#E7EDF0FF","activeText":"#21170AFF","border":"#687C8EFF","activeBorder":"#FFE1A2FF","radius":4,"line":2,"bold":true,"glow":false,"shadow":true,"frame":"Cut","font":"Segoe UI"},"101":{"idle":"#192431F4","active":"#FF5368FF","text":"#F9F3F2FF","activeText":"#201922FF","border":"#82606DFF","activeBorder":"#FFB1BAFF","radius":3,"line":2,"bold":true,"glow":true,"shadow":false,"frame":"Cut","font":"Segoe UI"},"102":{"idle":"#351B1BF0","active":"#E84934FF","text":"#FFF2E5FF","activeText":"#FFFFFFFF","border":"#A65E54FF","activeBorder":"#FFD0A3FF","radius":3,"line":2,"bold":true,"glow":false,"shadow":true,"frame":"Stripe","font":"Segoe UI"},"103":{"idle":"#292151F5","active":"#53D8F6FF","text":"#F5E7FFFF","activeText":"#17254AFF","border":"#876CE9FF","activeBorder":"#D0FFFFFF","radius":12,"line":2,"bold":true,"glow":true,"shadow":true,"frame":"Pill","font":"Segoe UI"},"104":{"idle":"#302A19F4","active":"#EFB230FF","text":"#F8E9BDFF","activeText":"#2B210BFF","border":"#8D7842FF","activeBorder":"#FFE3A1FF","radius":3,"line":2,"bold":true,"glow":false,"shadow":true,"frame":"Bevel","font":"Consolas"},"105":{"idle":"#202823F0","active":"#91B85AFF","text":"#EAF0DFFF","activeText":"#15220DFF","border":"#65795CFF","activeBorder":"#D8F4AFFF","radius":3,"line":2,"bold":true,"glow":false,"shadow":true,"frame":"Rail","font":"Consolas"},"106":{"idle":"#242C38F5","active":"#FF9E38FF","text":"#F5F7FFFF","activeText":"#32200BFF","border":"#64768FFF","activeBorder":"#FFDCABFF","radius":9,"line":2,"bold":true,"glow":true,"shadow":false,"frame":"Stripe","font":"Segoe UI"},"107":{"idle":"#172C38F2","active":"#60A8D2FF","text":"#E2F2FAFF","activeText":"#102431FF","border":"#456F85FF","activeBorder":"#ADE3FFFF","radius":3,"line":2,"bold":true,"glow":false,"shadow":true,"frame":"Inset","font":"Segoe UI"},"108":{"idle":"#282C24F5","active":"#C0B082FF","text":"#F0EBD9FF","activeText":"#2C291CFF","border":"#757961FF","activeBorder":"#E7D8A8FF","radius":2,"line":1,"bold":false,"glow":false,"shadow":true,"frame":"Rail","font":"Consolas"},"109":{"idle":"#102F40F5","active":"#DAB66CFF","text":"#F7EBC9FF","activeText":"#1B3440FF","border":"#947A45FF","activeBorder":"#FFE3A4FF","radius":5,"line":2,"bold":true,"glow":true,"shadow":false,"frame":"Inset","font":"Cambria"},"110":{"idle":"#341E28F2","active":"#A9313EFF","text":"#FBE9DCFF","activeText":"#FFFFFFFF","border":"#93614FFF","activeBorder":"#F7B88BFF","radius":5,"line":2,"bold":true,"glow":false,"shadow":true,"frame":"Cut","font":"Cambria"},"111":{"idle":"#1D294AF4","active":"#E6B74FFF","text":"#FFF0C7FF","activeText":"#29220FFF","border":"#A3884FFF","activeBorder":"#FFF0B2FF","radius":7,"line":2,"bold":true,"glow":true,"shadow":true,"frame":"Bevel","font":"Cambria"},"112":{"idle":"#10273AF5","active":"#4EA8F4FF","text":"#BCEBFFFF","activeText":"#0C243BFF","border":"#397FA5FF","activeBorder":"#B9F3FFFF","radius":4,"line":2,"bold":true,"glow":true,"shadow":false,"frame":"Cut","font":"Consolas"},"113":{"idle":"#403324F2","active":"#BD9253FF","text":"#FFF2CFFF","activeText":"#2E210FFF","border":"#8A7452FF","activeBorder":"#F4D4A2FF","radius":5,"line":2,"bold":true,"glow":false,"shadow":true,"frame":"Inset","font":"Cambria"},"114":{"idle":"#2E3E2DF2","active":"#79B95BFF","text":"#F0FBE7FF","activeText":"#203614FF","border":"#628154FF","activeBorder":"#D8F9AFFF","radius":2,"line":2,"bold":true,"glow":false,"shadow":true,"frame":"Pixel","font":"Consolas"},"115":{"idle":"#302B27F4","active":"#B94C32FF","text":"#F5DFC9FF","activeText":"#FFFFFFFF","border":"#8B6650FF","activeBorder":"#F4A071FF","radius":3,"line":2,"bold":true,"glow":false,"shadow":true,"frame":"Bevel","font":"Consolas"},"116":{"idle":"#272B2CF4","active":"#A89472FF","text":"#E9E9DEFF","activeText":"#25261EFF","border":"#62675BFF","activeBorder":"#E2D0A8FF","radius":2,"line":1,"bold":false,"glow":false,"shadow":true,"frame":"Rail","font":"Consolas"},"117":{"idle":"#202D28F5","active":"#5FB879FF","text":"#F1F8EFFF","activeText":"#102717FF","border":"#5F846CFF","activeBorder":"#B7F6BFFF","radius":7,"line":2,"bold":true,"glow":false,"shadow":true,"frame":"Panel","font":"Segoe UI"},"118":{"idle":"#382119F5","active":"#B6412FFF","text":"#FFE7BFFF","activeText":"#FFFFFFFF","border":"#A46F4BFF","activeBorder":"#FFD6A0FF","radius":4,"line":2,"bold":true,"glow":false,"shadow":true,"frame":"Inset","font":"Cambria"},"119":{"idle":"#E7F2F5F2","active":"#7AC7DAFF","text":"#304B63FF","activeText":"#153749FF","border":"#91AFC1FF","activeBorder":"#DBF8FFFF","radius":13,"line":1,"bold":false,"glow":true,"shadow":true,"frame":"Pill","font":"Cambria"},"120":{"idle":"#251E3FF2","active":"#F15DABFF","text":"#FDEAFFFF","activeText":"#341C35FF","border":"#9C65AFFF","activeBorder":"#FFD2F1FF","radius":9,"line":2,"bold":true,"glow":true,"shadow":false,"frame":"Stripe","font":"Segoe UI"},"121":{"idle":"#28292DF5","active":"#E43F3FFF","text":"#F7F7FAFF","activeText":"#FFFFFFFF","border":"#71747CFF","activeBorder":"#FFA8A8FF","radius":3,"line":2,"bold":true,"glow":false,"shadow":true,"frame":"Cut","font":"Segoe UI"},"122":{"idle":"#182A46F5","active":"#FFAA49FF","text":"#E1F5FFFF","activeText":"#30200BFF","border":"#427FB6FF","activeBorder":"#FFDF9BFF","radius":10,"line":2,"bold":true,"glow":true,"shadow":true,"frame":"Pill","font":"Segoe UI"},"123":{"idle":"#172F28F0","active":"#73F2A8FF","text":"#EAFFF3FF","activeText":"#123A2AFF","border":"#3C9375FF","activeBorder":"#CCFFE2FF","radius":6,"line":2,"bold":true,"glow":true,"shadow":false,"frame":"Stripe","font":"Segoe UI"},"124":{"idle":"#422C48F2","active":"#F58BC3FF","text":"#FFF4FAFF","activeText":"#44263CFF","border":"#C384B1FF","activeBorder":"#FFE0F2FF","radius":14,"line":2,"bold":true,"glow":true,"shadow":true,"frame":"Pill","font":"Segoe UI"},"125":{"idle":"#132F39F2","active":"#58E4C5FF","text":"#E5FFF9FF","activeText":"#102D29FF","border":"#408E85FF","activeBorder":"#C1FFF1FF","radius":5,"line":2,"bold":true,"glow":true,"shadow":false,"frame":"Rail","font":"Consolas"},"126":{"idle":"#18344CF5","active":"#B1E853FF","text":"#F5FFE8FF","activeText":"#1E350EFF","border":"#5B9FC8FF","activeBorder":"#DFFF98FF","radius":2,"line":2,"bold":true,"glow":true,"shadow":false,"frame":"Pixel","font":"Consolas"},"127":{"idle":"#382B4BF2","active":"#FFCB71FF","text":"#FFF3DDFF","activeText":"#362638FF","border":"#9A78B7FF","activeBorder":"#FFEBBCFF","radius":3,"line":2,"bold":true,"glow":false,"shadow":true,"frame":"Pixel","font":"Consolas"}};
+const themesByGame={"cs2":100,"valorant":101,"apex":102,"fortnite":103,"pubg":104,"warzone":105,"overwatch":106,"r6":107,"tarkov":108,"lol":109,"dota":110,"wow":111,"starcraft":112,"aoe":113,"minecraft":114,"rust":115,"dayz":116,"gta":117,"rdr":118,"genshin":119,"forza":120,"assetto":121,"rocket":122,"fifa":123,"osu":124,"mania":125,"geometry":126,"platformer":127};
+function racingWheel(gamePreset=''){
+ const items=[item('steering',0,'',8,8,180,180),{...item('pedal',1,'Газ',200,8,84,180),inverted:true},
+  {...item('pedal',2,'Тормоз',294,8,84,180),inverted:true},{...item('pedal',3,'Сцепление',388,8,84,180),inverted:true}];
+ for(let i=0;i<12;i++)items.push(item('joybutton',i,String(i+1),8+i%8*58,198+Math.floor(i/8)*32,52,26));
+ ['↑','→','↓','←'].forEach((label,i)=>items.push(item('joyhat',i,label,240+i*58,230,52,26)));
+ return {width:480,height:264,items,design:6,gamePreset};
+}
+const wheelGroup=['Автосимуляторы — руль',[['forza-wheel','Forza — руль'],['assetto-wheel','Assetto Corsa — руль'],['racing-wheel','Гонки — универсальный руль']]];
+const wheelOptions=document.createElement('optgroup');wheelOptions.label=wheelGroup[0];
+for(const [id,name] of wheelGroup[1]){
+ templates[id]=racingWheel(id==='forza-wheel'?'forza':id==='assetto-wheel'?'assetto':'');
+ const option=document.createElement('option');option.value=id;option.textContent=name;wheelOptions.append(option);
+}
+el('template').append(wheelOptions);gameGroups.push(wheelGroup);
+
+// USB VID/PID pairs are taken from SDL 3.2.20's initial_wheel_devices list.
+// Offline counts are starting values. Connected-device counts override them.
+const wheelModels=[
+ {id:'logitech-g25',brand:'Logitech',name:'Logitech G25',match:/\bg25\b/i,vid:0x046d,pids:[0xc299],pedals:3,buttons:16,hats:1},
+ {id:'logitech-g27',brand:'Logitech',name:'Logitech G27',match:/\bg27\b/i,vid:0x046d,pids:[0xc29b],pedals:3,buttons:24,hats:1},
+ {id:'logitech-g29',brand:'Logitech',name:'Logitech G29',match:/\bg29\b/i,vid:0x046d,pids:[0xc24f,0xc260],pedals:3,buttons:24,hats:1},
+ {id:'logitech-g920',brand:'Logitech',name:'Logitech G920',match:/\bg920\b/i,vid:0x046d,pids:[0xc261,0xc262],pedals:3,buttons:16,hats:1},
+ {id:'logitech-g923',brand:'Logitech',name:'Logitech G923',match:/\bg923\b/i,vid:0x046d,pids:[0xc266,0xc267,0xc26d,0xc26e],pedals:3,buttons:24,hats:1},
+ {id:'logitech-pro',brand:'Logitech',name:'Logitech PRO Racing Wheel',match:/\bpro\b.*\b(racing|wheel)\b/i,vid:0x046d,pids:[0xc268,0xc269,0xc272],pedals:3,buttons:24,hats:1},
+ {id:'logitech-dfgt',brand:'Logitech',name:'Logitech Driving Force GT',match:/driving[ -]?force\s*gt\b/i,vid:0x046d,pids:[0xc29a],pedals:2,buttons:20,hats:1},
+ {id:'logitech-dfp',brand:'Logitech',name:'Logitech Driving Force Pro',match:/driving[ -]?force\s*pro\b/i,vid:0x046d,pids:[0xc298],pedals:2,buttons:16,hats:1},
+ {id:'logitech-momo',brand:'Logitech',name:'Logitech MOMO Racing',match:/\bmomo\b/i,vid:0x046d,pids:[0xc295,0xca03],pedals:2,buttons:12,hats:0},
+ {id:'thrustmaster-t128',brand:'Thrustmaster',name:'Thrustmaster T128',match:/\bt128\b/i,vid:0x044f,pids:[],pedals:2,buttons:16,hats:1},
+ {id:'thrustmaster-t150',brand:'Thrustmaster',name:'Thrustmaster T150',match:/\bt150\b/i,vid:0x044f,pids:[0xb677],pedals:2,buttons:16,hats:1},
+ {id:'thrustmaster-tmx',brand:'Thrustmaster',name:'Thrustmaster TMX',match:/\btmx\b/i,vid:0x044f,pids:[0xb67f],pedals:2,buttons:16,hats:1},
+ {id:'thrustmaster-t248',brand:'Thrustmaster',name:'Thrustmaster T248',match:/\bt248\b/i,vid:0x044f,pids:[0xb696],pedals:3,buttons:24,hats:1},
+ {id:'thrustmaster-t300',brand:'Thrustmaster',name:'Thrustmaster T300 RS',match:/\bt300\s*(rs)?\b/i,vid:0x044f,pids:[0xb66d,0xb66e,0xb66f],pedals:3,buttons:16,hats:1},
+ {id:'thrustmaster-tx',brand:'Thrustmaster',name:'Thrustmaster TX',match:/\btx\b/i,vid:0x044f,pids:[0xb664,0xb669],pedals:3,buttons:16,hats:1},
+ {id:'thrustmaster-t500',brand:'Thrustmaster',name:'Thrustmaster T500 RS',match:/\bt500\s*(rs)?\b/i,vid:0x044f,pids:[0xb65e],pedals:3,buttons:16,hats:1},
+ {id:'thrustmaster-tspc',brand:'Thrustmaster',name:'Thrustmaster TS-PC Racer',match:/\bts[ -]?pc\b/i,vid:0x044f,pids:[],pedals:3,buttons:24,hats:1},
+ {id:'thrustmaster-tsxw',brand:'Thrustmaster',name:'Thrustmaster TS-XW',match:/\bts[ -]?xw\b/i,vid:0x044f,pids:[0xb691,0xb692],pedals:3,buttons:24,hats:1},
+ {id:'thrustmaster-tgt',brand:'Thrustmaster',name:'Thrustmaster T-GT / T-GT II',match:/\bt[ -]?gt\b/i,vid:0x044f,pids:[],pedals:3,buttons:24,hats:1},
+ {id:'thrustmaster-t598',brand:'Thrustmaster',name:'Thrustmaster T598',match:/\bt598\b/i,vid:0x044f,pids:[],pedals:3,buttons:24,hats:1},
+ {id:'moza-r3',brand:'MOZA',name:'MOZA R3',match:/\br3\b/i,vid:0x346e,pids:[0x0005],pedals:3,buttons:24,hats:1},
+ {id:'moza-r5',brand:'MOZA',name:'MOZA R5',match:/\br5\b/i,vid:0x346e,pids:[0x0004],pedals:3,buttons:24,hats:1},
+ {id:'moza-r9',brand:'MOZA',name:'MOZA R9',match:/\br9\b/i,vid:0x346e,pids:[0x0002],pedals:3,buttons:32,hats:1},
+ {id:'moza-r12',brand:'MOZA',name:'MOZA R12',match:/\br12\b/i,vid:0x346e,pids:[0x0006],pedals:3,buttons:32,hats:1},
+ {id:'moza-r16-r21',brand:'MOZA',name:'MOZA R16 / R21',match:/\br16\s*[/&-]\s*r?21\b/i,vid:0x346e,pids:[0x0000],pedals:3,buttons:32,hats:1},
+ {id:'moza-r16',brand:'MOZA',name:'MOZA R16',match:/\br16\b/i,vid:0x346e,pids:[],pedals:3,buttons:32,hats:1},
+ {id:'moza-r21',brand:'MOZA',name:'MOZA R21',match:/\br21\b/i,vid:0x346e,pids:[],pedals:3,buttons:32,hats:1}
+];
+const brandByVendor={0x046d:'Logitech',0x044f:'Thrustmaster',0x346e:'MOZA'};
+function usbIdentity(device){
+ if(Number.isInteger(device.vendor)&&Number.isInteger(device.product))return {vendor:device.vendor,product:device.product};
+ const match=String(device.name||'').match(/vendor:\s*([0-9a-f]{4})\s+product:\s*([0-9a-f]{4})/i);
+ return match?{vendor:parseInt(match[1],16),product:parseInt(match[2],16)}:{vendor:-1,product:-1};
+}
+function deviceBrand(device){
+ const {vendor}=usbIdentity(device);
+ return brandByVendor[vendor]||['Logitech','Thrustmaster','MOZA'].find(b=>String(device.name||'').toLowerCase().includes(b.toLowerCase()))||'';
+}
+function isPedalsDevice(d){
+ if(d.isWheel||/wheelbase|racing wheel|steering wheel/i.test(String(d.name||'')))return false;
+ return /pedals?|pedalier|\b(?:sr[ -]?p(?:\s+lite)?|crp2?|t[ -]?lcm|t3pa|t3pm)\b|педал/i.test(String(d.name||''));
+}
+function detectWheelModel(device){
+ if(!device||isPedalsDevice(device))return null;
+ const identity=usbIdentity(device),brand=deviceBrand(device),name=String(device.name||'');
+ const wheelContext=device.isWheel||/wheel|racing|driving force|руль/i.test(name);const named=wheelModels.find(p=>(brand===p.brand||!brand&&wheelContext)&&p.match.test(name));
+ if(named)return {profile:named,match:'По названию модели'};
+ const usb=wheelModels.find(p=>p.vid===identity.vendor&&p.pids.includes(identity.product));
+ if(usb)return {profile:usb,match:'По USB-идентификатору'};
+ if(device.isWheel||/wheelbase|racing wheel|steering wheel|force feedback wheel|руль/i.test(name)||brand&&/\bwheel\b/i.test(name)){
+  return {profile:{id:'detected-generic',brand,name:brand?brand+' — универсальный руль':'Универсальный руль',pedals:3,buttons:16,hats:1},match:'Универсальный профиль'};
+ }
+ return null;
+}
+function clearDevice(element){for(const k of ['deviceSlot','deviceVendor','deviceProduct','deviceName'])delete element[k];}
+function assignDevice(element,device){
+ if(!device)return element;
+ const ids=usbIdentity(device);
+ if(Number.isInteger(device.slot)&&device.slot>=0&&device.slot<4)element.deviceSlot=device.slot;
+ if(ids.vendor>0&&ids.product>=0){element.deviceVendor=ids.vendor;element.deviceProduct=ids.product;}
+ if(typeof device.name==='string'&&(viaSDL||ids.vendor>0&&ids.product>=0))element.deviceName=device.name.slice(0,128);
+ return element;
+}
+function modelLayout(profile,device=null,pedalDevice=null){
+ const axisCount=device?Math.min(32,device.axes.length):1+profile.pedals;
+ const padAxes=pedalDevice?Math.min(32,pedalDevice.axes.length):Math.max(0,axisCount-1);
+ const pedalCount=Math.min(3,pedalDevice?padAxes:Math.min(profile.pedals,padAxes));
+ const buttonCount=Math.min(128,device?device.buttons.length:profile.buttons);
+ const hatCount=Math.min(4,device?device.hats.length:profile.hats);
+ const data={width:520,height:280,items:[],design:6,gamePreset:'assetto',wheelProfile:profile.id};
+ data.items.push(item('label',0,(profile.name||'Руль').slice(0,32),8,8,504,28));
+ if(axisCount>0)data.items.push(assignDevice(item('steering',0,'',8,44,176,176),device));
+ const pedals=['Газ','Тормоз','Сцепление'];
+ for(let n=0;n<pedalCount;n++){
+  const code=pedalDevice?n:n+1;
+  data.items.push(assignDevice({...item('pedal',code,pedals[n],196+n*104,44,96,176),inverted:true},pedalDevice||device));
+ }
+ for(let index=0;index<buttonCount;index++)data.items.push(assignDevice(item('joybutton',index,'B'+(index+1),8+index%10*51,230+Math.floor(index/10)*35,46,30),device));
+ const hatY=230+Math.ceil(buttonCount/10)*35,arrows=['↑','→','↓','←'];
+ for(let hat=0;hat<hatCount;hat++){
+  const x=8+(hat%2)*252,y=hatY+Math.floor(hat/2)*35;
+  for(let dir=0;dir<4;dir++)data.items.push(assignDevice(item('joyhat',hat*4+dir,(hatCount>1?'H'+(hat+1)+' ':'')+arrows[dir],x+dir*59,y,54,30),device));
+ }
+ data.height=Math.max(228,hatY+Math.ceil(hatCount/2)*35+6);
+ return data;
+}
+for(const brand of ['Logitech','Thrustmaster','MOZA']){
+ const entries=wheelModels.filter(p=>p.brand===brand).map(p=>[p.id,p.name]);
+ const group=document.createElement('optgroup');group.label='Рули '+brand;
+ for(const [id,name] of entries){
+  const profile=wheelModels.find(p=>p.id===id);templates[id]=modelLayout(profile);
+  const option=document.createElement('option');option.value=id;option.textContent=name;group.append(option);
+ }
+ el('template').append(group);gameGroups.push(['Рули '+brand,entries]);
+}
+
+const customColors={idle:'#181d2a',active:'#7c48ff',text:'#f5f7ff'};
+const gameNames=Object.fromEntries(gameGroups.flatMap(([,games])=>games.map(([id,name])=>[id,name])));
+const themeGroup=document.createElement('optgroup');themeGroup.label='Игровые темы';
+for(const [id,value] of Object.entries(themesByGame)){
+ if(templates[id])Object.assign(templates[id],{design:6,gamePreset:id});
+ const option=document.createElement('option');option.value=String(value);option.textContent=gameNames[id]||id;themeGroup.append(option);
+}
+for(const data of Object.values(templates))if(data.design===undefined)data.design=6;
+el('layoutDesign').append(themeGroup);
+function resolveDesign(data){const id=data.design??6;return id===6?(Object.hasOwn(themesByGame,data.gamePreset)?themesByGame[data.gamePreset]:0):id;}
+function shade(color,factor){
+ return '#'+color.slice(1,7).match(/../g).map(c=>Math.min(255,Math.round(parseInt(c,16)*factor)).toString(16).padStart(2,'0')).join('')+(color.length===9?color.slice(7):'');
+}
+function themeFor(data){
+ const id=resolveDesign(data);if(nativeThemes[id])return nativeThemes[id];
+ const c={...customColors,...data.colors},idle=data.colors?.idle||c.idle+'dc';
+ return {...c,idle,activeText:c.text,border:shade(idle,1.55),activeBorder:shade(c.active,1.5),radius:7,line:1.5,bold:true,frame:'Standard',font:'Segoe UI'};
+}
+function syncDesign(){
+ const chosen=layout.design??6,id=resolveDesign(layout);
+ el('layoutDesign').value=String(chosen);el('designColors').hidden=id!==0;
+ for(const [key,input] of [['idle','colorIdle'],['active','colorActive'],['text','colorText']])el(input).value=layout.colors?.[key]||customColors[key];
+ const option=Array.from(el('layoutDesign').options).find(o=>Number(o.value)===id);
+ el('designCaption').textContent=(chosen===6?'Автовыбор: ':'')+(option?.textContent||'Свой дизайн');
+}
+el('layoutDesign').onchange=()=>{layout.design=Number(el('layoutDesign').value);render();status('Дизайн будет сохранён в JSON.');};
+for(const [key,input] of [['idle','colorIdle'],['active','colorActive'],['text','colorText']]){
+ el(input).oninput=()=>{layout.colors={...customColors,...layout.colors,[key]:el(input).value};render();};
+}
+function framePath(ctx,x,y,w,h,t){
+ const r=Math.min(t.frame==='Pill'?Math.min(w,h)*.38:t.radius,w/3,h/3);
+ ctx.beginPath();
+ if(t.frame==='Cut'||t.frame==='Pixel'){
+  const points=t.frame==='Cut'?[[r,0],[w-r,0],[w,r],[w,h-r],[w-r,h],[r,h],[0,h-r],[0,r]]:
+  [[r,0],[w-r,0],[w-r,r],[w,r],[w,h-r],[w-r,h-r],[w-r,h],[r,h],[r,h-r],[0,h-r],[0,r],[r,r]];
+  points.forEach(([a,b],i)=>i?ctx.lineTo(x+a,y+b):ctx.moveTo(x+a,y+b));ctx.closePath();
+ }else ctx.roundRect(x,y,w,h,r);
+}
+function paintItem(ctx,i,t,down=false,value=undefined){
+ const x=i.x+1,y=i.y+1,w=i.w-2,h=i.h-2,fill=down?t.active:t.idle,edge=down?t.activeBorder:t.border;
+ ctx.save();
+ if(i.kind!=='label'){
+  if(t.shadow){ctx.fillStyle='#00000069';framePath(ctx,x,y+2,w,h,t);ctx.fill();}
+  if(t.glow&&down){ctx.strokeStyle=edge.slice(0,7)+'5c';ctx.lineWidth=5;framePath(ctx,x,y,w,h,t);ctx.stroke();}
+  framePath(ctx,x,y,w,h,t);
+  if(t.frame==='Standard')ctx.fillStyle=fill;
+  else{const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,shade(fill,down?1.08:1.22));g.addColorStop(1,shade(fill,down?1/1.04:1/1.28));ctx.fillStyle=g;}
+  ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=t.line;ctx.stroke();ctx.save();ctx.clip();
+  const k=Math.min(4,Math.min(w,h)*.1);ctx.fillStyle=edge.slice(0,7)+(down?'c8':'91');
+  if(t.frame==='Stripe')ctx.fillRect(x+k,y+k,w-2*k,Math.max(1,Math.min(3,h*.12)));
+  if(t.frame==='Rail')ctx.fillRect(x+k,y+h-k-2,w-2*k,2);
+  if(t.frame==='Bevel'||t.frame==='Pixel'){
+   const rim=Math.min(3,h*.12);ctx.fillStyle=shade(fill,1.55);ctx.fillRect(x+k,y+k,w-2*k,rim);
+   ctx.fillStyle=shade(fill,1/1.75);ctx.fillRect(x+k,y+h-k-rim,w-2*k,rim);
+  }
+  if(t.frame==='Inset'){ctx.strokeStyle=edge.slice(0,7)+'91';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x+k,y+k,w-2*k,h-2*k,Math.max(1,t.radius-2));ctx.stroke();}
+  ctx.restore();
+ }
+ ctx.fillStyle=down?t.activeText:t.text;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=(t.bold?'700 ':'500 ')+Math.max(8,Math.min(20,h*.4))+'px "'+t.font+'"';
+ if(i.kind==='steering'){
+  const r=Math.max(2,Math.min(w,h)*.38),cx=x+w/2,cy=y+h*.44;
+  const angle=typeof value==="number"?value*(i.rotation||900)/2:down?45:0;
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(angle*Math.PI/180);ctx.strokeStyle=shade(t.idle,1.75);ctx.lineWidth=Math.max(2,r*.2);ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle=t.text;ctx.lineWidth=Math.max(1,r*.105);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-r*.82,0);ctx.lineTo(r*.82,0);ctx.moveTo(0,0);ctx.lineTo(0,r*.82);ctx.stroke();
+  ctx.fillStyle=shade(t.idle,1/1.8);ctx.strokeStyle=t.active;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,r*.28,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.strokeStyle=t.active;ctx.lineWidth=Math.max(2,r*.13);ctx.beginPath();ctx.moveTo(0,-r*.88);ctx.lineTo(0,-r*1.07);ctx.stroke();ctx.restore();
+  ctx.fillStyle=t.text;ctx.font=Math.max(8,Math.min(18,h*.085))+'px Segoe UI';ctx.fillText(Math.round(angle)+'°',cx,y+h*.94);
+ }else if(i.kind==='pedal'){
+  const tx=x+w*.18,ty=y+h*.14,tw=w*.64,th=h*.64;
+  ctx.fillStyle=shade(t.idle,1/1.8);ctx.beginPath();ctx.roundRect(tx,ty,tw,th,4);ctx.fill();
+  const amount=typeof value==='number'?clamp(value,0,1):down?.7:0;
+  if(amount>0){ctx.fillStyle=t.active;ctx.beginPath();ctx.roundRect(tx,ty+th*(1-amount),tw,th*amount,Math.min(3,th*amount/2));ctx.fill();}
+  ctx.fillStyle=down?t.activeText:t.text;ctx.font=Math.max(8,Math.min(17,w*.17))+'px Segoe UI';ctx.fillText(i.label,x+w/2,y+h*.07,w*.94);ctx.fillText(Math.round(amount*100)+'%',x+w/2,y+h*.9,w*.94);
+ }else if(i.kind==='stick'){
+  const r=Math.min(w,h)/2-4,cx=x+w/2,cy=y+h/2;ctx.strokeStyle=t.text;ctx.lineWidth=1;ctx.fillStyle=shade(t.idle,1/1.5);ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle=t.active;ctx.beginPath();ctx.arc(cx+(value?.x??(down?.85:0))*r*.65,cy+(value?.y??0)*r*.65,r*.32,0,Math.PI*2);ctx.fill();
+ }else{if(i.kind==='trigger'&&down){ctx.fillStyle=t.active;ctx.fillRect(x+3,y+3,(w-6)*(typeof value==='number'?clamp(value,0,1):.7),h-6);ctx.fillStyle=t.activeText;}ctx.fillText(i.label,x+w/2,y+h/2,w*.88);}
+ ctx.restore();
+}
+function themedPreview(data,width=460,height=184){
+ const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+ const ctx=canvas.getContext('2d'),scale=Math.min((width-12)/data.width,(height-12)/data.height),theme=themeFor(data);
+ ctx.translate((width-data.width*scale)/2,(height-data.height*scale)/2);ctx.scale(scale,scale);
+ data.items.forEach((i,n)=>paintItem(ctx,i,theme,n===0||i.kind==='key'&&i.code===87||i.kind==='mouse'&&i.code===1||i.kind==='pedal'&&i.code===1));return canvas;
+}
+const tips={key:'Выбери клавишу в списке. Код можно указать вручную. Enter и Num Enter имеют общий VK; поддержка Fn зависит от клавиатуры.',mouse:'1 = ЛКМ, 2 = ПКМ, 4 = средняя, 5/6 = боковые.',wheel:'1 = вверх, -1 = вниз.',pad:'SDL: 0 A, 1 B, 2 X, 3 Y, 4 Back, 6 Start, 7/8 L3/R3, 9/10 LB/RB, 11–14 крестовина.',stick:'0 = левый, 2 = правый.',trigger:'4 = левый, 5 = правый.',label:'Код не используется.',steering:'Ось руля SDL: 0–31. Угол и устройство настраиваются в OBS.',pedal:'Ось педали SDL: 0–31. Инверсия зависит от устройства.',joybutton:'Кнопка руля: 0–127 (первая = 0).',joyhat:'Крестовина: 0–15. 0 вверх, 1 вправо, 2 вниз, 3 влево.'};
 let layout=structuredClone(templates.full),sel=0,testing=false,lit=new Set(),drag=null,scale=1,selectionMode=false,selected=new Set();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let liveEnabled=false,liveRun=0,liveSnapshot={pads:[],wheels:[]},liveBinding=null,calTarget=null,calPoints={};
+let liveFetch=null;
+const heldKeys=new Map(),heldMouse=new Set();
+let liveWheelPulse={code:0,until:0},lastDeviceSignature='',lastMeterSignature='';
+const viaSDL=location.hostname==='127.0.0.1'&&location.port==='18765'&&/^\/[0-9a-f]+\/$/.test(location.pathname);
+const vkMap={Backspace:8,Tab:9,Enter:13,NumpadEnter:13,Pause:19,CapsLock:20,Escape:27,Space:32,
+ PageUp:33,PageDown:34,End:35,Home:36,ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40,
+ PrintScreen:44,Insert:45,Delete:46,MetaLeft:91,MetaRight:92,ContextMenu:93,NumLock:144,ScrollLock:145,
+ ShiftLeft:160,ShiftRight:161,ControlLeft:162,ControlRight:163,AltLeft:164,AltRight:165,
+ NumpadMultiply:106,NumpadAdd:107,NumpadSubtract:109,NumpadDecimal:110,NumpadDivide:111,
+ Backquote:192,Minus:189,Equal:187,BracketLeft:219,BracketRight:221,Backslash:220,IntlBackslash:226,
+ Semicolon:186,Quote:222,Comma:188,Period:190,Slash:191,AudioVolumeMute:173,AudioVolumeDown:174,AudioVolumeUp:175,
+ MediaTrackNext:176,MediaTrackPrevious:177,MediaStop:178,MediaPlayPause:179};
+function vkFor(event){
+ if(Object.hasOwn(vkMap,event.code))return vkMap[event.code];
+ if(/^Numpad[0-9]$/.test(event.code))return 96+Number(event.code.slice(-1));
+ if(/^F([1-9]|1[0-9]|2[0-4])$/.test(event.code))return 111+Number(event.code.slice(1));
+ if(event.keyCode>=8&&event.keyCode<=254&&event.keyCode!==229)return event.keyCode;
+ if(/^Key[A-Z]$/.test(event.code))return event.code.charCodeAt(3);
+ if(/^Digit[0-9]$/.test(event.code))return event.code.charCodeAt(5);
+ return null;
+}
+function isTyping(target){return target instanceof HTMLElement&&(target.matches('input,textarea,select,[contenteditable="true"]')||target.isContentEditable);}
+function keyHeld(code){
+ for(const value of heldKeys.values()){
+  if(value===code||code===16&&(value===160||value===161)||code===17&&(value===162||value===163)||code===18&&(value===164||value===165))return true;
+ }
+ return false;
+}
+const mouseCode=[1,4,2,5,6];
+window.addEventListener('keydown',e=>{
+ if(!liveEnabled||isTyping(e.target)||e.repeat)return;
+ const code=vkFor(e);if(code===null)return;
+ heldKeys.set(e.code||String(code),code);
+ if(liveBinding?.item.kind==='key'){finishBinding(code);e.preventDefault();}
+ else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown'].includes(e.code))e.preventDefault();
+});
+window.addEventListener('keyup',e=>{heldKeys.delete(e.code||String(vkFor(e)));});
+window.addEventListener('pointerdown',e=>{if(liveEnabled&&mouseCode[e.button]!==undefined)heldMouse.add(mouseCode[e.button]);});
+window.addEventListener('pointerup',e=>heldMouse.delete(mouseCode[e.button]));
+window.addEventListener('pointercancel',()=>heldMouse.clear());
+window.addEventListener('wheel',e=>{if(liveEnabled)liveWheelPulse={code:e.deltaY<0?1:-1,until:performance.now()+150};},{passive:true});
+window.addEventListener('blur',()=>{heldKeys.clear();heldMouse.clear();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){heldKeys.clear();heldMouse.clear();liveSnapshot={pads:[],wheels:[]};}});
+function browserSnapshot(discovery=false){
+ let devices=[];
+ try{devices=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);}catch{}
+ const standardMap=[0,1,2,3,8,16,9,10,11,4,5,12,13,14,15];
+ return {pads:devices.filter(p=>p.mapping==='standard').map((p,slot)=>({slot,name:p.id,id:p.index,
+   axes:discovery?Array(6).fill(0):[...p.axes.slice(0,4),p.buttons[6]?.value||0,p.buttons[7]?.value||0],buttons:standardMap.map(i=>!discovery&&p.buttons[i]?.pressed?1:0)})),
+  wheels:devices.map((p,slot)=>({slot,name:p.id,id:p.index,axes:discovery?Array(p.axes.length).fill(0):Array.from(p.axes),buttons:p.buttons.map(b=>!discovery&&b.pressed?1:0),hats:[]}))};
+}
+function currentDevice(kind){
+ const list=kind==='pad'?liveSnapshot.pads:liveSnapshot.wheels;
+ const field=kind==='pad'?'livePad':'liveWheel';
+ const slot=el(field).value;
+ return list.find(d=>String(d.slot)===slot)||null;
+}
+
+let recommendedLayout=null,lastRecommendationKey='',pedalChoiceBase=null;
+function wheelKind(i){return !!i&&['steering','pedal','joybutton','joyhat'].includes(i.kind);}
+function deviceMatches(i,d){
+ const ids=usbIdentity(d);
+ if(i.deviceVendor>0&&i.deviceProduct>=0)return ids.vendor===i.deviceVendor&&ids.product===i.deviceProduct;
+ return !!i.deviceName&&String(d.name).toLowerCase()===String(i.deviceName).toLowerCase();
+}
+function wheelForItem(i){
+ if(!wheelKind(i))return currentDevice('wheel');
+ const list=liveSnapshot.wheels,identified=i.deviceVendor>0&&i.deviceProduct>=0||!!i.deviceName;
+ if(!identified)return Number.isInteger(i.deviceSlot)?list.find(d=>d.slot===i.deviceSlot)||null:currentDevice('wheel');
+ const matches=list.filter(d=>deviceMatches(i,d));
+ return matches.find(d=>d.slot===i.deviceSlot&&(!i.deviceName||d.name===i.deviceName))||matches.find(d=>d.name===i.deviceName)||matches.find(d=>d.slot===i.deviceSlot)||matches[0]||null;
+}
+function syncItemDevice(){
+ const i=layout.items[sel],select=el('itemDevice');
+ el('itemDeviceLabel').hidden=!wheelKind(i);
+ if(!wheelKind(i))return;
+ select.replaceChildren();const main=document.createElement('option');main.value='';main.textContent='Основной руль';select.append(main);
+ const current=wheelForItem(i),slot=current&&Number.isInteger(i.deviceSlot)?current.slot:i.deviceSlot;
+ for(let n=0;n<4;n++){
+  const d=liveSnapshot.wheels.find(d=>d.slot===n),option=document.createElement('option');
+  option.value=String(n);option.textContent=n+' — '+(d?.name||'Устройство не подключено');select.append(option);
+ }
+ select.value=Number.isInteger(slot)?String(slot):'';
+}
+el('itemDevice').onchange=()=>{
+ const i=layout.items[sel];if(!wheelKind(i))return;
+ clearDevice(i);
+ if(el('itemDevice').value!==''){
+  const slot=Number(el('itemDevice').value),d=liveSnapshot.wheels.find(v=>v.slot===slot);
+  if(d)assignDevice(i,d);else i.deviceSlot=slot;
+ }
+ for(const field of ['axisMin','axisMax','axisCenter'])delete i[field];liveBinding=null;calPoints={};render();status('Устройство элемента сохранится в JSON. Проверь калибровку.');
+};
+function updateWheelRecommendation(force=false){
+ const device=currentDevice('wheel'),detected=detectWheelModel(device),panel=el('wheelRecommendation');
+ if(!device||!detected){panel.hidden=true;recommendedLayout=null;lastRecommendationKey='';pedalChoiceBase=null;return;}
+ const others=liveSnapshot.wheels.filter(d=>d.id!==device.id&&d.axes.length>0&&!detectWheelModel(d)&&(!liveSnapshot.pads.some(p=>p.id===d.id)||isPedalsDevice(d)));
+ const select=el('pedalDevice');
+ const baseId=String(device.id);
+ const prior=pedalChoiceBase===baseId?(select.selectedOptions[0]?.dataset.deviceId??''):null;
+ pedalChoiceBase=baseId;
+ const sameBrand=others.find(d=>isPedalsDevice(d)&&deviceBrand(d)===detected.profile.brand);
+ const pedalCandidates=others.filter(isPedalsDevice);
+ const autoPedals=sameBrand||(device.axes.length<2&&pedalCandidates.length===1?pedalCandidates[0]:null);
+ const priorDevice=others.find(d=>String(d.id)===prior);const selected=prior===null?(autoPedals?String(autoPedals.slot):''):priorDevice?String(priorDevice.slot):'';
+ const key=JSON.stringify([device.id,device.name,device.vendor,device.product,device.axes.length,device.buttons.length,device.hats.length,detected.profile.id,others.map(d=>[d.slot,d.id,d.name,d.axes.length]),selected]);
+ if(!force&&key===lastRecommendationKey)return;
+ lastRecommendationKey=key;
+ select.replaceChildren();const own=document.createElement('option');own.value='';own.textContent='Оси рулевой базы';select.append(own);
+ for(const d of others){
+  const option=document.createElement('option');option.value=String(d.slot);option.dataset.deviceId=String(d.id);option.textContent=d.slot+' — '+d.name;select.append(option);
+ }
+ select.value=selected;el('pedalDeviceLabel').hidden=!others.length;
+ const pedals=others.find(d=>String(d.slot)===selected)||null;
+ recommendedLayout=modelLayout(detected.profile,device,pedals);
+ panel.hidden=false;
+ el('wheelModelName').textContent=detected.profile.name;
+ const identity=usbIdentity(device);
+ const usb=identity.vendor>0?' · USB '+identity.vendor.toString(16).padStart(4,'0')+':'+identity.product.toString(16).padStart(4,'0'):'';
+ el('wheelModelDetails').textContent=detected.match+' · '+device.axes.length+' осей · '+device.buttons.length+' кнопок · '+device.hats.length+' крестовин'+usb+
+  (pedals?' · Отдельные педали: '+pedals.name:device.axes.length<2?' · Отдельные оси педалей не обнаружены':'');
+ const preview=themedPreview(recommendedLayout,560,280);el('wheelRecommendationPreview').replaceChildren(preview);
+}
+el('pedalDevice').onchange=()=>updateWheelRecommendation(true);
+el('applyWheelProfile').onclick=()=>{
+ if(!recommendedLayout)return;
+ if(!confirm('Заменить текущую раскладку обнаруженного руля?'))return;
+ layout=structuredClone(recommendedLayout);
+ el('presetName').value=layout.items[0].label;
+ const option=Array.from(el('template').options).find(o=>o.value===layout.wheelProfile);
+ if(option)el('template').value=option.value;
+ resetSelection();sel=layout.items.findIndex(i=>i.kind==='steering');if(sel<0)sel=0;render();
+ status('Загружена раскладка подключённого руля. Проверь назначение педалей и сохрани JSON.');
+ el('workspace').scrollIntoView({block:'center',behavior:'smooth'});
+};
+
+function updateDeviceMenus(){
+ const signature=JSON.stringify([liveSnapshot.pads,liveSnapshot.wheels].map(list=>list.map(d=>[d.slot,d.id,d.name,d.vendor,d.product,d.axes.length,d.buttons.length,d.hats?.length])));
+ if(signature===lastDeviceSignature)return;
+ lastDeviceSignature=signature;
+ for(const [key,field] of [['pads','livePad'],['wheels','liveWheel']]){
+  const select=el(field),prev=select.selectedOptions[0]?.dataset.deviceId,list=liveSnapshot[key];
+  select.replaceChildren();const empty=document.createElement('option');empty.value='';empty.textContent='Нет устройства';select.append(empty);
+  for(const d of list){const option=document.createElement('option');option.value=String(d.slot);option.dataset.deviceId=String(d.id);option.textContent=d.slot+' — '+d.name;select.append(option);}
+  const prior=list.find(d=>String(d.id)===prev),preferred=key==='wheels'?list.find(d=>detectWheelModel(d)):list[0];select.value=String((prior||preferred||list[0])?.slot??'');
+ }
+ syncItemDevice();
+}
+function calibration(i,raw){
+ if(!Number.isFinite(raw))return 0;
+ const min=i.axisMin??-1,max=i.axisMax??1,center=i.axisCenter??0;
+ if(i.kind==='pedal'){const v=clamp((raw-min)/(max-min),0,1);return i.inverted?1-v:v;}
+ const v=raw<center?(raw-center)/(center-min):(raw-center)/(max-center);
+ return clamp(i.inverted?-v:v,-1,1);
+}
+function liveItem(i){
+ const pad=currentDevice('pad'),wheel=wheelForItem(i);
+ if(i.kind==='key')return {down:keyHeld(i.code)};
+ if(i.kind==='mouse')return {down:heldMouse.has(i.code)};
+ if(i.kind==='wheel')return {down:liveWheelPulse.code===i.code&&performance.now()<liveWheelPulse.until};
+ if(i.kind==='pad')return {down:!!pad?.buttons[i.code]};
+ if(i.kind==='stick'){
+  let x=pad?.axes[i.code]||0,y=pad?.axes[i.code+1]||0,r=Math.hypot(x,y);
+  if(r<=.15){x=0;y=0;}else{const f=clamp((r-.15)/.85,0,1)/r;x*=f;y*=f;}
+  return {down:r>.15,value:{x,y}};
+ }
+ if(i.kind==='trigger'){const v=clamp(pad?.axes[i.code]||0,0,1);return {down:v>.04,value:v};}
+ if(i.kind==='joybutton')return {down:!!wheel?.buttons[i.code]};
+ if(i.kind==='joyhat'){const mask=[1,2,4,8][i.code%4];return {down:!!(wheel?.hats[Math.floor(i.code/4)]&mask)};}
+ if(i.kind==='steering'||i.kind==='pedal'){const v=calibration(i,wheel?.axes[i.code]);return {down:Math.abs(v)>.04,value:v};}
+ return {down:false};
+}
+function drawLiveKey(canvas,i,index,force=false){
+ const state=liveEnabled?liveItem(i):{down:lit.has(index)};
+ const signature=JSON.stringify(state);if(!force&&canvas.dataset.state===signature)return;
+ canvas.dataset.state=signature;
+ const ctx=canvas.getContext('2d'),ratio=Math.min(1,384/Math.max(i.w,i.h));ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.scale(ratio,ratio);paintItem(ctx,{...i,x:0,y:0},themeFor(layout),state.down,state.value);
+ canvas.parentElement?.classList.toggle('on',state.down);
+}
+function refreshLive(){
+ if(!liveEnabled)return;
+ const nodes=el('canvas').querySelectorAll('.item canvas');
+ nodes.forEach((canvas,index)=>{if(layout.items[index])drawLiveKey(canvas,layout.items[index],index);});
+ const wheel=wheelForItem(layout.items[sel]),pad=currentDevice('pad');
+ const meterSignature=JSON.stringify([wheel?.axes.map(v=>Math.round(v*100)),wheel?.buttons,wheel?.hats,pad?.buttons]);
+ if(meterSignature!==lastMeterSignature){
+  lastMeterSignature=meterSignature;const monitor=el('liveMonitor');monitor.replaceChildren();
+  for(const [index,axis] of (wheel?.axes||[]).entries()){
+   const box=document.createElement('label'),value=document.createElement('span'),meter=document.createElement('meter');
+   box.className='axis-meter';value.textContent='Ось '+index+' · '+axis.toFixed(2);meter.min=-1;meter.max=1;meter.value=axis;box.append(value,meter);monitor.append(box);
+  }
+  if(wheel||pad){
+   const info=document.createElement('small');info.className='wide';
+   const active=list=>list?.map((v,i)=>v?i:null).filter(v=>v!==null).join(', ')||'—';
+   info.textContent='Кнопки руля: '+active(wheel?.buttons)+' · Геймпад: '+active(pad?.buttons)+(wheel?.hats.length?' · Крестовины: '+wheel.hats.join(', '):'');
+   monitor.append(info);
+  }
+ }
+ const selectedItem=layout.items[sel];
+ if(selectedItem&&['steering','pedal'].includes(selectedItem.kind)){
+  const raw=wheel?.axes[selectedItem.code];el('calRaw').textContent=Number.isFinite(raw)?'Ось '+selectedItem.code+': '+raw.toFixed(3)+' · '+(selectedItem.kind==='pedal'?Math.round(calibration(selectedItem,raw)*100)+'%':Math.round(calibration(selectedItem,raw)*(selectedItem.rotation||900)/2)+'°'):'Текущая ось: —';
+ }
+ detectBinding();
+}
+async function discoverDevices(){
+ if(!liveEnabled&&!document.hidden){
+  const run=liveRun;
+  try{
+   let data;
+   if(viaSDL){
+    const response=await fetch('devices',{cache:'no-store',signal:AbortSignal.timeout(850)});
+    if(!response.ok)throw Error('SDL');
+    data=await response.json();
+   }else data=browserSnapshot(true);
+   if(!liveEnabled&&run===liveRun){liveSnapshot=data;updateDeviceMenus();updateWheelRecommendation();}
+  }catch{
+   if(!liveEnabled&&run===liveRun){liveSnapshot={pads:[],wheels:[]};updateDeviceMenus();updateWheelRecommendation();}
+  }
+ }
+ setTimeout(discoverDevices,1000);
+}
+async function pollLive(run){
+ if(!liveEnabled||run!==liveRun)return;
+ if(document.hidden){setTimeout(()=>pollLive(run),150);return;}
+ try{
+  if(viaSDL){
+   const controller=new AbortController();liveFetch=controller;const timeout=setTimeout(()=>controller.abort(),850);
+   try{const response=await fetch('input',{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('SDL');const data=await response.json();if(run!==liveRun)return;liveSnapshot=data;}
+   finally{clearTimeout(timeout);if(liveFetch===controller)liveFetch=null;}
+  }else liveSnapshot=browserSnapshot();
+  el('liveStatus').textContent=(viaSDL?'SDL3 · точные индексы OBS':'Браузер · индексы устройств могут отличаться от SDL')+' · Клавиатура активна внутри страницы. Нажми кнопку устройства, чтобы оно появилось.';
+ }catch{if(run!==liveRun)return;liveSnapshot={pads:[],wheels:[]};el('liveStatus').textContent='Связь с локальным SDL-редактором потеряна. Запусти его снова.';}
+ if(!liveEnabled||run!==liveRun)return;
+ updateDeviceMenus();updateWheelRecommendation();refreshLive();setTimeout(()=>pollLive(run),viaSDL?40:25);
+}
+function setLive(enabled){
+ liveEnabled=enabled;liveRun++;heldKeys.clear();heldMouse.clear();liveSnapshot={pads:[],wheels:[]};liveBinding=null;lastDeviceSignature='';lastMeterSignature='';
+ el('liveToggle').setAttribute('aria-pressed',String(enabled));el('liveToggle').textContent='Живой ввод: '+(enabled?'вкл':'выкл');
+ if(enabled){resetSelection();el('bindStatus').textContent='';pollLive(liveRun);}
+ else{liveFetch?.abort();el('liveStatus').textContent='Живой ввод выключен.';el('liveMonitor').replaceChildren();el('bindStatus').textContent='';updateDeviceMenus();updateWheelRecommendation();}
+ render();
+}
+el('liveToggle').onclick=()=>setLive(!liveEnabled);
+for(const id of ['livePad','liveWheel'])el(id).onchange=()=>{liveBinding=null;calPoints={};el('bindStatus').textContent='';el('calStatus').textContent='Устройство изменилось. При необходимости откалибруй ось заново.';lastMeterSignature='';updateWheelRecommendation(true);syncItemDevice();refreshLive();};
+function syncCalibration(){
+ const i=layout.items[sel],axis=!!i&&['steering','pedal'].includes(i.kind);
+ el('calibration').hidden=!axis;el('autoBind').hidden=!i||!['key','pad','joybutton','joyhat','steering','pedal'].includes(i.kind);
+ if(calTarget!==i){calTarget=i;calPoints={};el('calStatus').textContent='Укажи крайние положения вручную или запиши их с подключённого руля.';}
+ if(!axis)return;
+ el('axisMin').value=i.axisMin??-1;el('axisMax').value=i.axisMax??1;el('axisCenter').value=i.axisCenter??0;el('axisRotation').value=i.rotation||900;
+ el('calCenterLabel').hidden=i.kind!=='steering';el('rotationLabel').hidden=i.kind!=='steering';el('calSteering').hidden=i.kind!=='steering';el('calPedal').hidden=i.kind!=='pedal';
+}
+function axisValid(i){
+ const min=i.axisMin??-1,max=i.axisMax??1,center=i.axisCenter??0;
+ return [min,max,center].every(Number.isFinite)&&min>=-1&&max<=1&&max-min>=.02&&
+ (i.kind!=='steering'||center>min+.005&&center<max-.005)&&
+ (i.rotation===undefined||Number.isInteger(i.rotation)&&i.rotation>=90&&i.rotation<=2160);
+}
+function commitCalibration(fields){
+ const i=layout.items[sel];if(!i||!['steering','pedal'].includes(i.kind))return false;
+ const next={...i,...fields};if(!axisValid(next)){el('calStatus').textContent='Некорректный диапазон. Минимум должен быть ниже максимума, а центр — между ними.';return false;}
+ Object.assign(i,fields);render();el('calStatus').textContent='Калибровка сохранится в JSON.';return true;
+}
+for(const [field,id] of [['axisMin','axisMin'],['axisMax','axisMax'],['axisCenter','axisCenter'],['rotation','axisRotation']]){
+ el(id).onchange=()=>{const value=Number(el(id).value);if(!commitCalibration({[field]:value}))syncCalibration();};
+}
+function capturePoint(name){
+ const i=layout.items[sel],raw=wheelForItem(i)?.axes[i?.code];
+ if(!liveEnabled||!Number.isFinite(raw)){el('calStatus').textContent='Включи живой ввод и выбери руль с доступной осью.';return;}
+ calPoints[name]=Number(raw.toFixed(5));
+ const needed=i.kind==='pedal'?['rest','full']:['left','center','right'];
+ if(!needed.every(k=>Number.isFinite(calPoints[k]))){el('calStatus').textContent='Записано: '+needed.filter(k=>k in calPoints).length+' из '+needed.length+'. Перемести устройство в следующее положение.';return;}
+ const a=calPoints[needed[0]],b=calPoints[needed[needed.length-1]];
+ const values={axisMin:Math.min(a,b),axisMax:Math.max(a,b),inverted:a>b};
+ if(i.kind==='steering')values.axisCenter=calPoints.center;
+ if(commitCalibration(values))calPoints={};
+}
+for(const [id,name] of [['captureLeft','left'],['captureCenter','center'],['captureRight','right'],['captureRest','rest'],['captureFull','full']])el(id).onclick=()=>capturePoint(name);
+el('resetCal').onclick=()=>{
+ const i=layout.items[sel];if(!i)return;for(const key of ['axisMin','axisMax','axisCenter','rotation'])delete i[key];calPoints={};render();el('calStatus').textContent='Диапазон сброшен.';
+};
+el('autoBind').onclick=()=>{
+ const i=layout.items[sel];if(!i)return;
+ if(!liveEnabled)setLive(true);
+ const d=i.kind==='pad'?currentDevice('pad'):wheelForItem(i);
+ if(i.kind!=='key'&&!d){el('bindStatus').textContent='Сначала подключи и выбери нужное устройство.';return;}
+ liveBinding={item:i,deviceId:d?.id,axes:[...(d?.axes||[])],buttons:[...(d?.buttons||[])],hats:[...(d?.hats||[])]};
+ el('bindStatus').textContent=i.kind==='key'?'Нажми клавишу.':(['steering','pedal'].includes(i.kind)?'Повращай руль или нажми нужную педаль.':'Нажми нужную кнопку или крестовину.');
+};
+function finishBinding(code){
+ const pending=liveBinding,item=pending?.item;if(!item||layout.items[sel]!==item){liveBinding=null;return;}
+ item.code=code;
+ if(item.kind==='key')item.label=keyNames.get(code)||'VK '+code;
+ if(['steering','pedal'].includes(item.kind))for(const key of ['axisMin','axisMax','axisCenter'])delete item[key];
+ liveBinding=null;calPoints={};render();el('bindStatus').textContent='Назначен код '+code+'.';
+}
+function detectBinding(){
+ const pending=liveBinding;if(!pending)return;
+ if(layout.items[sel]!==pending.item){liveBinding=null;el('bindStatus').textContent='Назначение отменено.';return;}
+ const kind=pending.item.kind;if(kind==='key')return;
+ const d=kind==='pad'?currentDevice('pad'):wheelForItem(pending.item);
+ if(!d||d.id!==pending.deviceId){liveBinding=null;el('bindStatus').textContent='Устройство изменилось.';return;}
+ if(kind==='pedal'||kind==='steering'){
+  let index=-1,delta=.18;d.axes.forEach((v,n)=>{const movement=Math.abs(v-(pending.axes[n]??v));if(movement>delta){delta=movement;index=n;}});
+  if(index>=0&&index<32)finishBinding(index);
+ }else if(kind==='joyhat'){
+  for(const [index,value] of d.hats.entries()){
+   const changed=value&~(pending.hats[index]||0);for(let dir=0;dir<4;dir++)if(changed&(1<<dir)){finishBinding(index*4+dir);return;}
+  }
+ }else{
+  const index=d.buttons.findIndex((value,n)=>value&&!pending.buttons[n]);if(index>=0&&index<(kind==='pad'?26:128))finishBinding(index);
+ }
+}
 function valid(l){
+ if(!l)return false;
+ if(l.design!==undefined&&(!Number.isInteger(l.design)||!(l.design===0||l.design===6||Object.hasOwn(nativeThemes,l.design))))return false;
+ if(l.gamePreset!==undefined&&typeof l.gamePreset!=='string')return false;
+ if(l.colors!==undefined&&(!l.colors||typeof l.colors!=='object'||Object.entries(l.colors).some(([k,v])=>!Object.hasOwn(customColors,k)||!/^#[0-9a-f]{6}$/i.test(v))))return false;
  return Number.isInteger(l.width)&&Number.isInteger(l.height)&&l.width>=32&&l.height>=32&&l.width<=2048&&l.height<=2048&&Array.isArray(l.items)&&l.items.length>=1&&l.items.length<=256&&l.items.every(i=>{
   if(!i||!Object.hasOwn(tips,i.kind)||!Number.isInteger(i.code)||typeof i.label!=='string'||i.label.length>32||![i.x,i.y,i.w,i.h].every(Number.isFinite)||i.x<0||i.y<0||i.w<12||i.h<12||i.x+i.w>l.width||i.y+i.h>l.height)return false;
+  if(wheelKind(i)){
+   if(i.deviceSlot!==undefined&&(!Number.isInteger(i.deviceSlot)||i.deviceSlot<0||i.deviceSlot>3))return false;
+   for(const field of ['deviceVendor','deviceProduct'])if(i[field]!==undefined&&(!Number.isInteger(i[field])||i[field]<0||i[field]>65535))return false;
+   if(i.deviceName!==undefined&&(typeof i.deviceName!=='string'||i.deviceName.length>128))return false;
+  }
   if(i.kind==='key')return i.code>=8&&i.code<=254;
   if(i.kind==='mouse')return [1,2,4,5,6].includes(i.code);
   if(i.kind==='wheel')return [1,-1].includes(i.code);
   if(i.kind==='pad')return i.code>=0&&i.code<=25;
   if(i.kind==='stick')return [0,2].includes(i.code);
   if(i.kind==='trigger')return [4,5].includes(i.code);
+  if(i.kind==='steering'||i.kind==='pedal')return i.code>=0&&i.code<32&&(i.inverted===undefined||typeof i.inverted==='boolean')&&axisValid(i);
+  if(i.kind==='joybutton')return i.code>=0&&i.code<128;
+  if(i.kind==='joyhat')return i.code>=0&&i.code<16;
   return true;
  });
 }
 function status(m,bad=false){el('status').textContent=m;el('status').style.color=bad?'#fca5a5':'#bbc3d9'}
 function render(){
+ syncDesign();
  el('width').value=layout.width;el('height').value=layout.height;
  scale=Math.min(1,Math.max(.15,(el('workspace').clientWidth-50)/layout.width));
  const c=el('canvas');c.style.width=layout.width*scale+'px';c.style.height=layout.height*scale+'px';c.replaceChildren();
  layout.items.forEach((i,n)=>{
   let b=document.createElement('div');b.className='item '+i.kind+(sel===n&&!selectionMode?' sel':'')+(selected.has(n)&&selectionMode?' marked':'')+(lit.has(n)?' on':'');b.title=i.kind==='key'?(keyNames.get(i.code)||'VK '+i.code):i.label;
   Object.assign(b.style,{left:i.x*scale+'px',top:i.y*scale+'px',width:i.w*scale+'px',height:i.h*scale+'px',fontSize:clamp(i.h*.40*scale,8,20)+'px'});
-  const s=document.createElement('span');s.textContent=i.label;b.append(s);c.append(b);
+  const keyCanvas=document.createElement('canvas'),ratio=Math.min(1,384/Math.max(i.w,i.h));
+  keyCanvas.width=Math.max(1,Math.ceil(i.w*ratio));keyCanvas.height=Math.max(1,Math.ceil(i.h*ratio));
+  b.append(keyCanvas);c.append(b);
+  drawLiveKey(keyCanvas,i,n,true);
   b.onpointerdown=e=>{
-   e.preventDefault();if(testing){lit.has(n)?lit.delete(n):lit.add(n);render();return;}
+   e.preventDefault();if(liveEnabled)el("workspace").focus({preventScroll:true});if(testing){lit.has(n)?lit.delete(n):lit.add(n);render();return;}
    if(selectionMode){selected.has(n)?selected.delete(n):selected.add(n);sel=n;render();return;}
    sel=n;fill();document.querySelectorAll('.item').forEach((node,index)=>node.classList.toggle('sel',index===n));
    drag={n,x:e.clientX,y:e.clientY,ox:i.x,oy:i.y,scale,el:b};b.setPointerCapture(e.pointerId);
@@ -96,6 +833,8 @@ function render(){
 function fill(){
  const i=layout.items[sel];el('fields').style.opacity=i?1:.45;
  for(const id of ['kind','code','label','x','y','w','h','normal','pressed']){el(id).disabled=!i;el(id).value=i?(i[id]??''):'';}
+ el('invertLabel').hidden=!i||!['steering','pedal'].includes(i.kind);
+ el('inverted').checked=!!i?.inverted;syncCalibration();syncItemDevice();
  el('pickLabel').style.display=i?.kind==='key'?'flex':'none';el('keyPick').disabled=!i||i.kind!=='key';el('keyPick').value=i?.kind==='key'&&keyNames.has(i.code)?String(i.code):'';
  el('count').textContent=selectionMode?('Выбрано: '+selected.size+' из '+layout.items.length):('Элементов: '+layout.items.length);el('keep').disabled=!selectionMode||selected.size===0;el('deleteMany').disabled=!selectionMode||selected.size===0||selected.size===layout.items.length;el('addKey').disabled=layout.items.length>=256;
  el('codes').textContent=i?tips[i.kind]:'Выбери элемент';el('remove').disabled=!i||layout.items.length===1||selectionMode;el('duplicate').disabled=!i||layout.items.length>=256||selectionMode;
@@ -104,11 +843,13 @@ for(const id of ['kind','code','label','x','y','w','h','normal','pressed']){
  el(id).onchange=()=>{
   const i=layout.items[sel];if(!i)return;const old={...i};
   i[id]=['code','x','y','w','h'].includes(id)?Number(el(id).value):el(id).value;
-  if(id==='kind')i.code={key:65,mouse:1,wheel:1,pad:0,stick:0,trigger:4,label:0}[i.kind];
+  if(id==='kind'||id==='code'){for(const key of ['axisMin','axisMax','axisCenter'])delete i[key];calPoints={};}
+  if(id==='kind'){delete i.rotation;clearDevice(i);i.code={key:65,mouse:1,wheel:1,pad:0,stick:0,trigger:4,label:0,steering:0,pedal:1,joybutton:0,joyhat:0}[i.kind];if(i.kind==='pedal')i.inverted=true;else delete i.inverted;}
   if(!valid(layout)){layout.items[sel]=old;status('Недопустимый код, размер или координаты.',true)}else status('Изменения готовы к сохранению.');
   render();
  };
 }
+el('inverted').onchange=()=>{const i=layout.items[sel];if(i&&['steering','pedal'].includes(i.kind)){i.inverted=el('inverted').checked;render();}};
 for(const id of ['width','height'])el(id).onchange=()=>{const old=layout[id];layout[id]=Number(el(id).value);if(!valid(layout)){layout[id]=old;status('Размер холста должен вмещать все элементы.',true)}render()};
 function populate(select){
  for(const [name,list] of keyGroups){
@@ -151,10 +892,214 @@ el('trim').onclick=()=>{
 };
 el('duplicate').onclick=()=>{resetSelection();let i={...layout.items[sel]};i.x=clamp(i.x+10,0,layout.width-i.w);i.y=clamp(i.y+10,0,layout.height-i.h);layout.items.push(i);sel=layout.items.length-1;render()};
 el('remove').onclick=()=>{if(layout.items.length<=1)return;layout.items.splice(sel,1);sel=Math.min(sel,layout.items.length-1);resetSelection();render()};
-el('load').onclick=()=>{if(!confirm('Заменить текущую раскладку выбранным шаблоном?'))return;layout=structuredClone(templates[el('template').value]);resetSelection();sel=0;render()};
-el('test').onclick=()=>{const next=!testing;resetSelection();testing=next;lit.clear();el('test').textContent='Тест подсветки: '+(testing?'вкл':'выкл');render()};
+function loadBuiltIn(id){
+ const select=el('template');
+ const option=Array.from(select.options).find(o=>o.value===id);
+ if(!option||!confirm('Заменить текущую раскладку шаблоном «'+option.textContent+'»?'))return false;
+ select.value=id;
+ el('presetName').value=option.textContent;
+ layout=structuredClone(templates[id]);
+ resetSelection();sel=0;render();
+ status('Загружен шаблон «'+option.textContent+'».');
+ return true;
+}
+el('load').onclick=()=>loadBuiltIn(el('template').value);
+el('test').onclick=()=>{if(liveEnabled)setLive(false);const next=!testing;resetSelection();testing=next;lit.clear();el('test').textContent='Тест подсветки: '+(testing?'вкл':'выкл');render()};
 el('open').onclick=()=>el('file').click();
-el('file').onchange=async()=>{try{const f=el('file').files[0];if(!f)return;if(f.size>1048576)throw Error('Файл слишком большой');const l=JSON.parse(await f.text());if(!valid(l))throw Error('Некорректная раскладка');layout=l;sel=0;resetSelection();render();status('Раскладка загружена.')}catch(e){status(e.message,true)}finally{el('file').value=''}};
-el('save').onclick=()=>{if(!valid(layout)){status('Исправь ошибки перед сохранением.',true);return}const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(layout,null,2)],{type:'application/json'}));a.href=url;a.download='shadows-layout.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('JSON подготовлен к сохранению. Укажи его в OBS.')};
+el('file').onchange=async()=>{try{const f=el('file').files[0];if(!f)return;if(f.size>1048576)throw Error('Файл слишком большой');const l=JSON.parse(await f.text());if(!valid(l))throw Error('Некорректная раскладка');el('presetName').value=f.name.replace(/\.json$/i,'').slice(0,80);layout=l;sel=0;resetSelection();render();status('Раскладка загружена.')}catch(e){status(e.message,true)}finally{el('file').value=''}};
+el('save').onclick=()=>{if(!valid(layout)){status('Исправь ошибки перед сохранением.',true);return}const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify({...layout,design:layout.design??6},null,2)],{type:'application/json'}));a.href=url;a.download='shadows-layout.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('JSON подготовлен к сохранению. Укажи его в OBS. Включи «Использовать дизайн из JSON».')};
 window.addEventListener('resize',render);render();
+const prefix='shadows-input.layout.v1:';
+function report(message,error=false){
+ const line=el('libraryStatus');
+ line.textContent=message;
+ line.style.color=error?'#fca5a5':'#bdaaff';
+}
+function preview(l){return themedPreview(l);}
+const folderKey='shadows-input.folder.v1';
+let folder={name:'',entries:[]};
+try{
+ const saved=JSON.parse(localStorage.getItem(folderKey));
+ if(saved&&typeof saved.name==='string'&&Array.isArray(saved.entries)){
+  folder={name:saved.name,entries:saved.entries.filter(entry=>entry&&typeof entry.path==='string'&&entry.data&&valid(entry.data))};
+ }
+}catch{}
+function renderPresetCard(name,data,key,path){
+ const card=document.createElement('article'),title=document.createElement('strong'),info=document.createElement('small');
+ title.textContent=title.title=name;
+ info.textContent=data.width+' × '+data.height+' · Элементов: '+data.items.length;
+ const actions=document.createElement('footer'),open=document.createElement('button');
+ open.textContent='Открыть';
+ open.onclick=()=>{
+  if(!confirm('Заменить текущую раскладку шаблоном «'+name+'»?'))return;
+  layout=structuredClone(data);sel=0;resetSelection();render();
+  el('presetName').value=name.slice(0,80);report('Открыт шаблон «'+name+'».');status('Шаблон загружен.');
+ };
+ actions.append(open);
+ card.append(preview(data),title,info);
+ if(path){
+  const source=document.createElement('small');
+  source.className='folder-source';source.textContent=source.title=path;
+  card.append(source);
+ }else{
+  const remove=document.createElement('button');
+  remove.className='danger';remove.textContent='Удалить';
+  remove.onclick=()=>{
+   if(!confirm('Удалить «'+name+'» из моих шаблонов?'))return;
+   try{localStorage.removeItem(key);}
+   catch{return report('Не удалось удалить шаблон.',true);}
+   if(el('presetName').value===name)el('presetName').value='';
+   report('Шаблон удалён.');showGallery();
+  };
+  actions.append(remove);
+ }
+ card.append(actions);el('gallery').append(card);
+}
+function showGallery(){
+ const gallery=el('gallery');
+ gallery.replaceChildren();
+ let skipped=0;
+ try{
+  const keys=Object.keys(localStorage).filter(k=>k.startsWith(prefix)).sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}));
+  for(const key of keys){
+   let data;
+   try{data=JSON.parse(localStorage.getItem(key));if(!data||!valid(data))throw Error();}
+   catch{skipped++;continue;}
+   renderPresetCard(key.slice(prefix.length),data,key);
+  }
+  if(skipped)report('Пропущено повреждённых шаблонов: '+skipped,true);
+ }catch{report('Хранилище браузера недоступно. Используй «Открыть JSON» и «Сохранить JSON».',true);}
+ for(const entry of folder.entries){
+  const name=entry.path.split('/').pop().replace(/\.json$/i,'');
+  renderPresetCard(name,entry.data,null,entry.path);
+ }
+ el('total').textContent='('+gallery.childElementCount+')';
+ el('folderLabel').textContent=folder.name?'Папка: '+folder.name+' · Шаблонов: '+folder.entries.length:'Папка не выбрана';
+ el('chooseFolder').textContent=folder.name?'Выбрать / обновить папку':'Выбрать папку';
+ el('clearFolder').hidden=!folder.name;
+}
+function rememberFolder(next){
+ folder=next;
+ try{
+  if(next.name)localStorage.setItem(folderKey,JSON.stringify(next));
+  else localStorage.removeItem(folderKey);
+  return true;
+ }catch{
+  try{localStorage.removeItem(folderKey);}catch{}
+  return false;
+ }
+}
+el('chooseFolder').onclick=()=>el('folderFiles').click();
+el('clearFolder').onclick=()=>{
+ const saved=rememberFolder({name:'',entries:[]});
+ showGallery();report(saved?'Папка отключена.':'Папка отключена до перезагрузки страницы.',!saved);
+};
+el('folderFiles').onchange=async()=>{
+ const files=Array.from(el('folderFiles').files);
+ el('folderFiles').value='';
+ if(!files.length)return;
+ el('chooseFolder').disabled=true;
+ el('clearFolder').disabled=true;
+ const name=files[0].webkitRelativePath.split('/')[0];
+ const entries=[];
+ let skipped=0;
+ report('Чтение папки «'+name+'»…');
+ try{
+  for(const file of files){
+   if(!/\.json$/i.test(file.name))continue;
+   try{
+    if(file.size>1048576)throw Error();
+    const data=JSON.parse(await file.text());
+    if(!data||!valid(data))throw Error();
+    entries.push({path:file.webkitRelativePath||file.name,data});
+   }catch{skipped++;}
+  }
+  entries.sort((a,b)=>a.path.localeCompare(b.path,'ru',{numeric:true}));
+  const saved=rememberFolder({name,entries});
+  showGallery();
+  report('Найдено шаблонов: '+entries.length+'.'+(skipped?' Пропущено некорректных JSON: '+skipped+'.':'')+
+   (saved?'':' Список доступен до перезагрузки страницы: браузер не смог сохранить папку.'),!saved||skipped>0);
+ }finally{
+  el('chooseFolder').disabled=false;
+  el('clearFolder').disabled=false;
+ }
+};
+function savePreset(name,data){
+ if(!name)throw Error('Введи название шаблона.');
+ if(!valid(data))throw Error('Некорректная раскладка.');
+ const key=prefix+name;
+ try{
+  if(localStorage.getItem(key)!==null&&!confirm('Заменить сохранённый шаблон «'+name+'»?'))return false;
+  localStorage.setItem(key,JSON.stringify(data));
+ }catch{throw Error('Хранилище браузера заполнено или недоступно. Сохрани JSON на диск.');}
+ return true;
+}
+el('storePreset').onclick=()=>{
+ const name=el('presetName').value.trim();
+ try{
+  if(!savePreset(name,layout))return report('Сохранение отменено.');
+  el('presetName').value=name;report('Сохранён шаблон «'+name+'».');showGallery();
+ }catch(e){report(e.message,true);}
+};
+el('importPresets').onclick=()=>el('presetFiles').click();
+el('presetFiles').onchange=async()=>{
+ const files=Array.from(el('presetFiles').files);
+ el('presetFiles').value='';
+ let count=0;
+ const errors=[];
+ for(const file of files){
+  try{
+   if(file.size>1048576)throw Error('Размер больше 1 МБ.');
+   const name=file.name.replace(/\.json$/i,'').trim().slice(0,80);
+   if(savePreset(name,JSON.parse(await file.text())))count++;
+  }catch(e){errors.push(file.name+' — '+(e instanceof SyntaxError?'Ошибка JSON.':e.message));}
+ }
+ report('Сохранено: '+count+' из '+files.length+'. '+errors.join(' '),errors.length>0);
+ showGallery();
+};
+window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(prefix))showGallery();});
+showGallery();
+function builtinPreview(data){const canvas=themedPreview(data,600,300);canvas.className='builtin-preview';canvas.setAttribute('aria-hidden','true');return canvas;}
+const basicGroup=['Базовые раскладки',Array.from(el('template').children)
+ .filter(option=>option.tagName==='OPTION').map(option=>[option.value,option.textContent])];
+const builtinGroups=[basicGroup,...gameGroups];
+for(const [category] of builtinGroups){
+ const option=document.createElement('option');
+ option.value=category;option.textContent=category;el('builtinCategory').append(option);
+}
+function showBuiltinGallery(){
+ const gallery=el('builtinGallery');
+ const query=el('builtinSearch').value.trim().toLocaleLowerCase();
+ const selected=el('builtinCategory').value;
+ gallery.replaceChildren();
+ let count=0;
+ for(const [category,games] of builtinGroups){
+  if(selected&&selected!==category)continue;
+  const matches=games.filter(([id,name])=>!query||name.toLocaleLowerCase().includes(query)||id.includes(query)||category.toLocaleLowerCase().includes(query));
+  if(!matches.length)continue;
+  const section=document.createElement('section'),heading=document.createElement('h3'),grid=document.createElement('div');
+  section.className='builtin-group';heading.textContent=category;grid.className='builtin-grid';
+  for(const [id,name] of matches){
+   const data=templates[id];
+   const card=document.createElement('article'),title=document.createElement('strong'),info=document.createElement('small'),button=document.createElement('button');
+   card.className='builtin-card';
+   title.textContent=name;
+   info.textContent=data.width+' × '+data.height+' · '+data.items.length+' элементов';
+   button.textContent='Загрузить шаблон';button.setAttribute('aria-label','Загрузить '+name);
+   button.onclick=()=>{
+    if(loadBuiltIn(id))el('workspace').scrollIntoView({block:'center',behavior:'smooth'});
+   };
+   card.append(builtinPreview(data),title,info,button);grid.append(card);count++;
+  }
+  section.append(heading,grid);gallery.append(section);
+ }
+ el('builtinCount').textContent='('+count+')';
+ if(!count){
+  const empty=document.createElement('p');empty.className='help';empty.textContent='Шаблоны не найдены. Измени запрос или категорию.';gallery.append(empty);
+ }
+}
+el('builtinSearch').addEventListener('input',showBuiltinGallery);
+el('builtinCategory').addEventListener('change',showBuiltinGallery);
+showBuiltinGallery();
+discoverDevices();
 </script></body></html>

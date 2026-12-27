@@ -20,3 +20,4 @@ Copy-Item $dll -Destination $dst -Force
 Copy-Item (Join-Path $src "data") -Destination $dst -Recurse -Force
 Write-Host "Installed: $dst"
 Write-Host "Open OBS Studio 33.0.3 -> Sources -> + -> Shadows Input."
+

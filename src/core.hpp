@@ -17,9 +17,18 @@ inline Vec stick(int x, int y, float deadzone) {
     const float m=std::clamp((r-deadzone)/(1-deadzone),0.f,1.f)/r;
     return {v.x*m,v.y*m};
 }
+inline float calibrated_axis(float raw,float minimum,float center,float maximum,bool pedal,bool inverted){
+    if(pedal){
+        const float value=std::clamp((raw-minimum)/(maximum-minimum),0.f,1.f);
+        return inverted?1.f-value:value;
+    }
+    const float value=raw<center?(raw-center)/(center-minimum):(raw-center)/(maximum-center);
+    return std::clamp(inverted?-value:value,-1.f,1.f);
+}
 inline bool wheel_active(uint64_t now, uint64_t until) { return until!=0 && now<until; }
 inline bool valid_rect(double x,double y,double w,double h,int cw,int ch) {
     return std::isfinite(x)&&std::isfinite(y)&&std::isfinite(w)&&std::isfinite(h)&&
            x>=0&&y>=0&&w>=12&&h>=12&&x+w<=cw&&y+h<=ch;
 }
 }
+

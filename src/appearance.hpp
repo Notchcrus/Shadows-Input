@@ -64,3 +64,4 @@ inline constexpr std::array<Theme,5> themes={{
     {0xF0F3F8F5,0x245BC7FF,0x202B41FF,0xFFFFFFFF,0xA5B2C6FF,0x153B8DFF,8,1,false,false,true}
 }};
 }
+
