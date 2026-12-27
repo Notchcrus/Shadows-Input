@@ -1,0 +1,3 @@
+aaab872a284df4b19dddab00b37dbaba339671026a102a83786dd3c5349396b4  Shadows-Input-1.6-OBS-33.0.3-Windows-x64.zip
+4104cb7a2b961d54a5d9148534a6ab6ac3b7e3d4cab794ea8857ad40f13d5bb9  Shadows-Input-Editor-1.6.zip
+1c714c7050f16e2d7c7f0c3bc9765db54cc0ebdf4d328d997eec449db84c7c7b  Shadows-Input-1.6-source.zip

@@ -10,7 +10,7 @@
 
 **Версия 1.6.0** · Windows x64 · OBS Studio 33.0.3 · GPL-2.0-or-later
 
-[Скачать](https://github.com/Notchcrus/Shadows-Input/releases/latest) · [Возможности](#возможности) · [Установка](#установка) · [Редактор](#layout-editor) · [Документация](README-RU.md)
+[Скачать](#скачать-версию-160) · [Возможности](#возможности) · [Установка](#установка) · [Редактор](#layout-editor) · [Документация](README-RU.md)
 
 Разработано **Shadows Captains**
 
@@ -71,11 +71,23 @@
 > [!NOTE]
 > Начальные назначения осей зависят от драйвера, комплектации и режима подключения. Проверьте газ, тормоз и сцепление в режиме живого ввода. Все профили проверены программно с тестовыми данными и виртуальным SDL-рулём; физические модели требуют проверки на реальном оборудовании.
 
+## Скачать версию 1.6.0
+
+Готовые архивы для Windows доступны в каталоге [downloads/v1.6.0](downloads/v1.6.0).
+
+| Комплект | Содержимое | Скачать |
+| --- | --- | --- |
+| **Shadows Input 1.6** | Плагин OBS 33.0.3 x64, установщик, Live Editor и шаблоны | [Скачать ZIP](https://github.com/Notchcrus/Shadows-Input/raw/refs/heads/main/downloads/v1.6.0/Shadows-Input-1.6-OBS-33.0.3-Windows-x64.zip) |
+| **Live Editor 1.6** | Отдельный редактор с локальным SDL-приложением | [Скачать ZIP](https://github.com/Notchcrus/Shadows-Input/raw/refs/heads/main/downloads/v1.6.0/Shadows-Input-Editor-1.6.zip) |
+| **Исходный код** | C++17, редактор и сборочные скрипты | [Скачать ZIP](https://github.com/Notchcrus/Shadows-Input/raw/refs/heads/main/downloads/v1.6.0/Shadows-Input-1.6-source.zip) |
+
+[Контрольные суммы SHA-256](downloads/v1.6.0/SHA256SUMS.txt)
+
 ## Установка
 
 Системные требования: Windows x64 и OBS Studio 33.0.3.
 
-1. Скачайте архив плагина из [Releases](https://github.com/Notchcrus/Shadows-Input/releases).
+1. Скачайте [архив плагина версии 1.6](#скачать-версию-160).
 2. Распакуйте архив и закройте OBS Studio.
 3. Запустите **INSTALL.cmd** от имени администратора.
 4. Откройте OBS и добавьте источник **Shadows Input**.
