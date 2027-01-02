@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(shadows-input VERSION 1.6.0 LANGUAGES C CXX)
+project(shadows-input VERSION 1.6.1 LANGUAGES C CXX)
 if(NOT WIN32 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8 OR CMAKE_GENERATOR_PLATFORM MATCHES "ARM")
   message(FATAL_ERROR "This package targets Windows x64.")
 endif()

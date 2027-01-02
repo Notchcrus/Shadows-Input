@@ -51,7 +51,7 @@ int main(){
      assert(style->theme.radius>0&&style->theme.line>0);
      assert((style->theme.text&255)==255&&(style->theme.activeText&255)==255);
  }
- assert(designIds.size()==28&&gameIds.size()==28);
+ assert(designIds.size()==36&&gameIds.size()==std::size(gameThemes));
  assert(resolve_design(AutoGameDesign,"")==Custom);
  assert(resolve_design(AutoGameDesign,"unknown")==Custom);
  assert(resolve_design(999,"rust")==Custom);

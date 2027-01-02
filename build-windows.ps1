@@ -92,9 +92,13 @@ Copy-Item (Join-Path $stage "Shadows-Input-Editor-Live.exe") -Destination $Outpu
 foreach($f in @("install-windows.ps1","INSTALL.cmd","layout-editor.html","README-RU.md","LICENSE","layouts")){
     Copy-Item (Join-Path $root $f) -Destination $OutputDir -Recurse -Force
 }
+Copy-Item (Join-Path $root "docs/release/*.txt") -Destination $OutputDir -Force
+Copy-Item (Join-Path $root "docs/images/single-player.png") -Destination $OutputDir -Force
+Copy-Item (Join-Path $root "docs/images/game-designs.png") -Destination (Join-Path $OutputDir "game-designs-preview.png") -Force
+Copy-Item (Join-Path $root "docs/images/wheel-preview.png") -Destination (Join-Path $OutputDir "steering-preview.png") -Force
 # Store exact build provenance and plugin checksum in the distribution.
 $hash = (Get-FileHash (Join-Path $OutputDir "shadows-input/shadows-input.dll") -Algorithm SHA256).Hash
-@{plugin="Shadows Input";plugin_version="1.6.0";obs_version=$obsVersion;obs_commit=$headCommit;architecture="x64";generator=$Generator;toolset=$Toolset;dll_sha256=$hash;editor_live_sha256=(Get-FileHash (Join-Path $OutputDir "Shadows-Input-Editor-Live.exe") -Algorithm SHA256).Hash} |
+@{plugin="Shadows Input";plugin_version="1.6.1";obs_version=$obsVersion;obs_commit=$headCommit;architecture="x64";generator=$Generator;toolset=$Toolset;dll_sha256=$hash;editor_live_sha256=(Get-FileHash (Join-Path $OutputDir "Shadows-Input-Editor-Live.exe") -Algorithm SHA256).Hash} |
     ConvertTo-Json | Set-Content (Join-Path $OutputDir "build-info.json") -Encoding utf8
 Write-Host "Build complete: $OutputDir"
 

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Shadows Input — Shadows Captains
 #define WIN32_LEAN_AND_MEAN
+#ifndef NOMINMAX
 #define NOMINMAX
+#endif
 #include <windows.h>
 #include <SDL3/SDL.h>
 #include <obs-module.h>
@@ -42,6 +44,11 @@ MODULE_EXPORT const char *obs_module_description(void)
 namespace {
 constexpr char ID[]="shadows_input_overlay_v1";
 constexpr int MAX_CANVAS=2048;
+// These numbers are persisted in OBS scenes. Keep them independent of menu order.
+enum DeviceMode : int {
+    KeyboardOnly=0, MouseOnly=1, GamepadOnly=2, Combined=3,
+    SteeringOnly=4, CombinedWheel=5, KeyboardMouse=6
+};
 enum Kind { KEY, MOUSE, WHEEL, PAD, STICK, TRIGGER, LABEL, STEERING, PEDAL, JOYBUTTON, JOYHAT };
 struct Item {
     Kind kind=KEY;
@@ -79,7 +86,8 @@ struct WheelState {
 };
 struct Config {
     bool enabled=true, onlyLive=false;
-    int mode=0, keyboard=0, padType=0, slot=0, opacity=100, deadzone=15, fps=30;
+    DeviceMode mode=KeyboardOnly;
+    int keyboard=0, padType=0, slot=0, opacity=100, deadzone=15, fps=30;
     QColor idle{24,29,42,220}, active{124,72,255,255}, text{245,247,255,255};
     int language=shadows::English, design=shadows::Custom;
     int wheelSlot=0,rotation=900;
@@ -280,11 +288,14 @@ Layout steering_layout(obs_data_t *settings){
     return l;
 }
 void append(Layout &a,Layout b,int x,int y){for(auto &i:b.items){i.rect.translate(x,y);a.items.push_back(std::move(i));}a.w=std::max(a.w,x+b.w);a.h=std::max(a.h,y+b.h);}
-Layout preset(int mode,int keyboard,bool ps){
-    if(mode==1)return mouse();if(mode==2)return gamepad(ps);
-    if(mode==0)return keyboard?full():gaming();
+Layout preset(DeviceMode mode,int keyboard,bool ps){
+    if(mode==MouseOnly)return mouse();
+    if(mode==GamepadOnly)return gamepad(ps);
     Layout l=keyboard?full():gaming();
-    append(l,mouse(),l.w+12,0);append(l,gamepad(ps),0,l.h+12);return l;
+    if(mode==KeyboardOnly)return l;
+    append(l,mouse(),l.w+12,0);
+    if(mode!=KeyboardMouse)append(l,gamepad(ps),0,l.h+12);
+    return l;
 }
 QImage texture_image(const QString &base,const QString &path){
     if(path.isEmpty())return {};
@@ -369,7 +380,8 @@ QColor color(obs_data_t *s,const char *k){auto c=static_cast<uint32_t>(obs_data_
 void update(void *data,obs_data_t *s){
     auto *p=static_cast<Source*>(data);Config c;
     c.enabled=obs_data_get_bool(s,"enabled");c.onlyLive=obs_data_get_bool(s,"only_live");
-    c.mode=std::clamp(int(obs_data_get_int(s,"mode")),0,5);c.keyboard=int(obs_data_get_int(s,"keyboard"));
+    c.mode=static_cast<DeviceMode>(std::clamp(int(obs_data_get_int(s,"mode")),int(KeyboardOnly),int(KeyboardMouse)));
+    c.keyboard=int(obs_data_get_int(s,"keyboard"));
     c.padType=int(obs_data_get_int(s,"pad_style"));c.slot=std::clamp(int(obs_data_get_int(s,"slot")),0,3);
     c.opacity=std::clamp(int(obs_data_get_int(s,"opacity")),0,100);c.deadzone=std::clamp(int(obs_data_get_int(s,"deadzone")),0,90);c.fps=std::clamp(int(obs_data_get_int(s,"fps")),15,60);
     c.language=std::clamp(int(obs_data_get_int(s,"key_language")),int(shadows::English),int(shadows::Spanish));
@@ -379,8 +391,8 @@ void update(void *data,obs_data_t *s){
     c.idle=color(s,"idle");c.active=color(s,"active");c.text=color(s,"text");
     c.wheelSlot=std::clamp(int(obs_data_get_int(s,"wheel_slot")),0,3);
     c.rotation=std::clamp(int(obs_data_get_int(s,"steer_rotation")),90,2160);
-    c.layout=c.mode==4?steering_layout(s):preset(c.mode,c.keyboard,c.padType==1);
-    if(c.mode==5)append(c.layout,steering_layout(s),0,c.layout.h+12);
+    c.layout=c.mode==SteeringOnly?steering_layout(s):preset(c.mode,c.keyboard,c.padType==1);
+    if(c.mode==CombinedWheel)append(c.layout,steering_layout(s),0,c.layout.h+12);
     QString path=QString::fromUtf8(obs_data_get_string(s,"layout"));
     if(!path.isEmpty()){
         c.isCustom=custom_layout(path,c.layout);
@@ -394,9 +406,12 @@ void update(void *data,obs_data_t *s){
                 if(c.layout.text.isValid())c.text=c.layout.text;
             }
         }
-    }else{
+    }else if(c.mode!=SteeringOnly&&c.mode!=CombinedWheel&&gameId&&*gameId){
         const QString game=QString::fromUtf8(gameId);
-        if(c.mode<4&&!game.isEmpty()&&!game_layout(game,c.layout))c.error=tr("InvalidLayout");
+        if(!game_layout(game,c.layout))c.error=tr("InvalidLayout");
+        else if(c.mode==KeyboardMouse&&std::none_of(c.layout.items.begin(),c.layout.items.end(),
+                [](const Item &i){return i.kind==MOUSE||i.kind==WHEEL;}))
+            append(c.layout,mouse(),c.layout.w+12,0);
     }
     std::lock_guard<std::mutex> l(p->lock);p->cfg=std::move(c);++p->revision;
 }
@@ -700,7 +715,9 @@ obs_properties_t *properties(void*){
     auto *p=obs_properties_create();
     obs_properties_add_bool(p,"enabled",obs_module_text("Enabled"));obs_properties_add_bool(p,"only_live",obs_module_text("OnlyLive"));
     auto *m=obs_properties_add_list(p,"mode",obs_module_text("Mode"),OBS_COMBO_TYPE_LIST,OBS_COMBO_FORMAT_INT);
-    option(m,"Keyboard",0);option(m,"Mouse",1);option(m,"Gamepad",2);option(m,"Combined",3);option(m,"SteeringWheel",4);option(m,"CombinedWheel",5);
+    option(m,"Keyboard",KeyboardOnly);option(m,"Mouse",MouseOnly);option(m,"KeyboardMouse",KeyboardMouse);
+    option(m,"Gamepad",GamepadOnly);option(m,"Combined",Combined);
+    option(m,"SteeringWheel",SteeringOnly);option(m,"CombinedWheel",CombinedWheel);
     auto *k=obs_properties_add_list(p,"keyboard",obs_module_text("Layout"),OBS_COMBO_TYPE_LIST,OBS_COMBO_FORMAT_INT);option(k,"Gaming",0);option(k,"Full",1);
     auto *games=obs_properties_add_list(p,"game_preset",obs_module_text("GamePreset"),OBS_COMBO_TYPE_LIST,OBS_COMBO_FORMAT_STRING);
     obs_property_list_add_string(games,obs_module_text("GamePresetNone"),"");
@@ -758,7 +775,7 @@ bool obs_module_load(void){
     timer=new QTimer();timer->setTimerType(Qt::PreciseTimer);QObject::connect(timer,&QTimer::timeout,input_tick);timer->start(16);
     obs_source_info info{};info.id=ID;info.type=OBS_SOURCE_TYPE_INPUT;info.output_flags=OBS_SOURCE_VIDEO;
     info.get_name=name;info.create=create;info.destroy=destroy;info.update=update;info.get_defaults=defaults;info.get_properties=properties;info.get_width=width;info.get_height=height;info.video_render=render;
-    obs_register_source(&info);blog(LOG_INFO,"[Shadows Input] 1.6.0 build for OBS 33.0.3 loaded");return true;
+    obs_register_source(&info);blog(LOG_INFO,"[Shadows Input] 1.6.1 build for OBS 33.0.3 loaded");return true;
 }
 void obs_module_unload(void){
     if(timer){timer->stop();delete timer;timer=nullptr;}

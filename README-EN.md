@@ -8,9 +8,9 @@
 
 Keyboard · Mouse · Gamepad · Steering wheel & pedals
 
-**Version 1.6.0** · Windows x64 · OBS Studio 33.0.3 · GPL-2.0-or-later
+**Version 1.6.1** · Windows x64 · OBS Studio 33.0.3 · GPL-2.0-or-later
 
-[Download](#download-version-160) · [Features](#features) · [Installation](#installation) · [Layout Editor](#layout-editor) · [Documentation](README-RU.md)
+[Download](#download-version-161) · [Features](#features) · [Installation](#installation) · [Layout Editor](#layout-editor) · [Documentation](README-RU.md)
 
 [Русский](README.md) · **English**
 
@@ -32,20 +32,29 @@ Built for streamers, content creators, competitive players, and sim racing enthu
 | Device | What you can display |
 | --- | --- |
 | Keyboard | Full keyboard, gaming key sets, customizable legends |
+| Keyboard + mouse | Gaming or full keyboard alongside five mouse buttons and scrolling |
 | Mouse | Primary and side buttons, scroll wheel |
 | Gamepad | Buttons, D-pad, two analog sticks, and analog triggers |
 | Steering wheel | Steering angle, accelerator, brake, clutch, buttons, and hats |
 | USB pedals | Independent device assignment, calibration, and saved settings |
 
-- **28 game-specific layouts** available directly in OBS source properties.
-- **35 design options**, including five general themes, 28 game-inspired themes, custom colors, and automatic theme selection.
+- **36 game-specific layouts** available directly in OBS source properties.
+- **43 design options**, including five general themes, 36 game-inspired themes, custom colors, and automatic theme selection.
 - **27 steering wheel profiles** for Logitech, Thrustmaster, and MOZA.
-- **62 ready-to-use templates** in the visual editor, with search and categories.
+- **71 ready-to-use templates** in the visual editor, with search and categories.
 - Automatic wheel detection by device name and USB identifier.
 - Live input preview, button and axis assignment, and pedal calibration.
 - Personal template library, file and folder import, and JSON export.
 - Adjustable transparency, colors, and PNG textures.
 - OBS plugin localization in English, Russian, and Ukrainian.
+
+## New in 1.6.1
+
+Choose **Keyboard + mouse** in the source properties to show both devices without a gamepad. Clear the custom JSON path to use a built-in layout.
+
+The editor’s **Одиночные игры** (single-player) category adds eight customizable layouts with matching themes for DOOM: The Dark Ages, Serious Sam Classic, Serious Sam 4, Palworld, Cyberpunk 2077, The Witcher 3: Wild Hunt, Metro Exodus, and Half-Life 2.
+
+![New game layouts](docs/images/single-player.png)
 
 ## Game-inspired designs
 
@@ -74,23 +83,23 @@ Device detection uses SDL to determine the available axes, buttons, and hats. Yo
 > [!NOTE]
 > Initial axis assignments depend on your drivers, hardware configuration, and USB connection mode. Check the accelerator, brake, and clutch in live preview. All profiles were tested programmatically with virtual SDL devices and sample input data. Individual physical wheel models still require hardware testing.
 
-## Download version 1.6.0
+## Download version 1.6.1
 
-All Windows packages are available in [downloads/v1.6.0](downloads/v1.6.0).
+All Windows packages are available in [downloads/v1.6.1](downloads/v1.6.1).
 
 | Package | Contents | Download |
 | --- | --- | --- |
-| **Shadows Input 1.6** | OBS 33.0.3 x64 plugin, installer, Live Editor, and layouts | [Download ZIP](https://github.com/Notchcrus/Shadows-Input/raw/refs/heads/main/downloads/v1.6.0/Shadows-Input-1.6-OBS-33.0.3-Windows-x64.zip) |
-| **Live Editor 1.6** | Standalone visual layout editor with SDL input preview | [Download ZIP](https://github.com/Notchcrus/Shadows-Input/raw/refs/heads/main/downloads/v1.6.0/Shadows-Input-Editor-1.6.zip) |
-| **Source code** | C++17 source, editor, and build scripts | [Download ZIP](https://github.com/Notchcrus/Shadows-Input/raw/refs/heads/main/downloads/v1.6.0/Shadows-Input-1.6-source.zip) |
+| **Shadows Input 1.6.1** | OBS 33.0.3 x64 plugin, installer, Live Editor, and layouts | [Download ZIP](https://github.com/Notchcrus/Shadows-Input/raw/refs/heads/main/downloads/v1.6.1/Shadows-Input-1.6.1-OBS-33.0.3-Windows-x64.zip) |
+| **Live Editor 1.6.1** | Standalone visual layout editor with SDL input preview | [Download ZIP](https://github.com/Notchcrus/Shadows-Input/raw/refs/heads/main/downloads/v1.6.1/Shadows-Input-Editor-1.6.1.zip) |
+| **Source code** | C++17 source, editor, and build scripts | [Download ZIP](https://github.com/Notchcrus/Shadows-Input/raw/refs/heads/main/downloads/v1.6.1/Shadows-Input-1.6.1-source.zip) |
 
-[SHA-256 checksums](downloads/v1.6.0/SHA256SUMS.txt)
+[SHA-256 checksums](downloads/v1.6.1/SHA256SUMS.txt)
 
 ## Installation
 
 **Requirements:** Windows x64 and OBS Studio 33.0.3.
 
-1. Download the [Shadows Input 1.6 package](#download-version-160).
+1. Download the [Shadows Input 1.6.1 package](#download-version-161).
 2. Extract the archive and close OBS Studio.
 3. Run **INSTALL.cmd** as administrator.
 4. Start OBS Studio and add the **Shadows Input** source.
@@ -120,7 +129,7 @@ Hide the OBS source or disable input display before entering private information
 
 C++17 · OBS SDK · Qt 6 · SDL3 · HTML/CSS/JavaScript
 
-The project builds on Windows using Visual Studio and CMake. Version 1.6 was built for OBS Studio 33.0.3 x64, and the GitHub Actions build has completed successfully.
+The project builds on Windows using Visual Studio and CMake. Version 1.6.1 targets OBS Studio 33.0.3 x64. Plugin loading and source properties were tested with libobs 33.0.3 and 33.1.0.
 
 Validation includes loading the DLL through libobs, game layouts, JSON export, device detection, calibration, independent USB device assignment, and installation into a test directory. Full live graphical testing in OBS and physical hardware validation are still pending.
 

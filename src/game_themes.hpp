@@ -50,7 +50,15 @@ inline constexpr GameTheme gameThemes[] = {
     {124,"osu",       {0x422C48F2,0xF58BC3FF,0xFFF4FAFF,0x44263CFF,0xC384B1FF,0xFFE0F2FF,14,2,true,true,true},Frame::Pill,"Segoe UI"},
     {125,"mania",     {0x132F39F2,0x58E4C5FF,0xE5FFF9FF,0x102D29FF,0x408E85FF,0xC1FFF1FF,5,2,true,true,false},Frame::Rail,"Consolas"},
     {126,"geometry",  {0x18344CF5,0xB1E853FF,0xF5FFE8FF,0x1E350EFF,0x5B9FC8FF,0xDFFF98FF,2,2,true,true,false},Frame::Pixel,"Consolas"},
-    {127,"platformer",{0x382B4BF2,0xFFCB71FF,0xFFF3DDFF,0x362638FF,0x9A78B7FF,0xFFEBBCFF,3,2,true,false,true},Frame::Pixel,"Consolas"}
+    {127,"platformer",{0x382B4BF2,0xFFCB71FF,0xFFF3DDFF,0x362638FF,0x9A78B7FF,0xFFEBBCFF,3,2,true,false,true},Frame::Pixel,"Consolas"},
+    {128,"doom-dark-ages", {0x251615F7,0xFF5527FF,0xFFE1B4FF,0x250D07FF,0xA14D2CFF,0xFFCB66FF,3,2,true,true,false},Frame::Cut,"Cambria"},
+    {129,"serious-sam", {0x342833F5,0xFFDA48FF,0xFFF5CFFF,0x332004FF,0xB37B4AFF,0xFFF5AEFF,6,2,true,false,true},Frame::Bevel,"Segoe UI"},
+    {130,"serious-sam-4", {0x192C42F5,0xFFA52BFF,0xEEF9FFFF,0x241700FF,0x528DB7FF,0xFFDB86FF,4,2,true,false,true},Frame::Stripe,"Consolas"},
+    {131,"palworld", {0x103844F5,0x4EE8C9FF,0xE8FFF6FF,0x063338FF,0x4FAEBAFF,0xE5FF9AFF,12,2,true,true,true},Frame::Pill,"Segoe UI"},
+    {132,"cyberpunk", {0x141626F7,0xFCEE27FF,0x64F4FFFF,0x191932FF,0xEF4466FF,0x2BF5FFFF,2,2,true,true,false},Frame::Rail,"Consolas"},
+    {133,"witcher3", {0x24242AF5,0xA71F37FF,0xF6EBDCFF,0xFFF5E8FF,0x989283FF,0xFFAB88FF,5,2,true,false,true},Frame::Inset,"Cambria"},
+    {134,"metro-exodus", {0x272920F7,0xFF9137FF,0xF0EED6FF,0x291308FF,0x868664FF,0xFFDF93FF,2,1,true,false,true},Frame::Rail,"Consolas"},
+    {135,"hl2", {0x202B33F4,0xFF8F24FF,0xFFDEA3FF,0x2A1707FF,0x697883FF,0xFFE3ACFF,6,2,true,true,false},Frame::Panel,"Segoe UI"}
 };
 
 inline constexpr const GameTheme *game_theme(std::string_view id) {
